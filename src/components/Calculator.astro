@@ -1,0 +1,56 @@
+---
+// Live estimate on Novam's real per-m² packages. The same numbers are in the static comparator table, which is
+// what crawlers read. Deduction rates: 2027 budget law in approval (our rule file, 2026-11-18): confirm when published.
+import { packs } from '../data/prices';
+import { hv } from '../lib/txt';
+const data = packs.map((p) => ({ id: p.id, name: p.name, v: p.perM2 }));
+const types = [
+  { id: 'epoca', name: 'Palazzo d’epoca', note: 'Soffitti alti e muri portanti da verificare: li misuriamo al sopralluogo, prima di confermarti il prezzo.' },
+  { id: 'anni60', name: 'Condominio anni ’60-’80', note: 'Di solito impianti da rifare del tutto e orari di cantiere fissati dal regolamento condominiale: li mettiamo nel cronoprogramma.' },
+  { id: 'recente', name: 'Costruzione recente', note: 'Se gli impianti sono a norma si può valutare un intervento più leggero: lo verifichiamo al sopralluogo.' },
+];
+---
+<div class="cfg" data-calc data-packs={JSON.stringify(data)} data-types={JSON.stringify(types)}>
+  <div class="cfg__in">
+    <div>
+      <label for="calc-m2" class="cfg__lab">Superficie</label>
+      <div class="calc__m2"><span data-calc-m2>80</span><small>m²</small></div>
+      <input id="calc-m2" type="range" min="40" max="200" step="5" value="80" data-calc-range />
+    </div>
+    <fieldset>
+      <legend class="cfg__lab">Che casa è</legend>
+      <div class="seg seg--3">
+        {types.map((t, i) => (<><input type="radio" name="calc-type" id={`ty-${t.id}`} value={t.id} checked={i === 1} /><label for={`ty-${t.id}`}>{t.name}</label></>))}
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend class="cfg__lab">Pacchetto Novam</legend>
+      <div class="seg seg--4">
+        {data.map((p, i) => (<><input type="radio" name="calc-pack" id={`pk-${p.id}`} value={p.id} checked={i === 1} /><label for={`pk-${p.id}`}><b>{p.name}</b><span class="mono">{p.v} €/m²</span></label></>))}
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend class="cfg__lab">Detrazione fiscale</legend>
+      <div class="seg seg--3">
+        <input type="radio" name="calc-ded" id="ded-50" value="0.5" checked /><label for="ded-50">Prima casa 50%</label>
+        <input type="radio" name="calc-ded" id="ded-36" value="0.36" /><label for="ded-36">Altra casa 36%</label>
+        <input type="radio" name="calc-ded" id="ded-0" value="0" /><label for="ded-0">Non la uso</label>
+      </div>
+    </fieldset>
+  </div>
+  <div class="cfg__out" aria-live="polite">
+    <div>
+      <p class="cfg__lab cfg__lab--l">Investimento stimato, pacchetto <span data-calc-pname>Full</span></p>
+      <div class="calc__tot"><span data-calc-tot>60.000</span> €</div>
+      <p class="cfg__iva">IVA da confermare con Novam: il listino non dice se è inclusa.</p>
+    </div>
+    <div class="cfg__rows">
+      <div class="calc__row"><span>Detrazione in 10 anni</span><strong class="mono">− <span data-calc-ded>30.000</span> €</strong></div>
+      <div class="calc__row"><span>Ti costa al netto</span><strong class="mono"><span data-calc-net>30.000</span> €</strong></div>
+      <div class="calc__row"><span>Rata annua di detrazione</span><strong class="mono"><span data-calc-rate>3.000</span> €</strong></div>
+    </div>
+    <p class="cfg__note" data-calc-note></p>
+    <p class="calc__note" set:html={hv('Detrazione su un tetto di spesa di 96.000 € per abitazione, aliquote 2027 della legge di bilancio in approvazione [DA CONFERMARE: aggiornare dopo la Gazzetta Ufficiale]. Il prezzo finale è quello del preventivo dopo il sopralluogo.')} />
+    <a class="btn btn--red" href="#contatti" data-calc-send>Ricevi il capitolato di questa configurazione <span class="arr">→</span></a>
+  </div>
+</div>

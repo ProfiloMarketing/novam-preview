@@ -1,0 +1,44 @@
+---
+// "Diario di cantiere": what the client sees on the phone at each phase. A proposal: what Novam really sends
+// every week is to be confirmed, so the whole module carries a DA CONFERMARE note.
+import { hv } from '../lib/txt';
+import { pic } from '../data/lavori';
+const phases = [
+  { n: 'Demolizioni', p: 15, img: pic('via-saorgio-camera-prima.webp'), msg: 'Demolizioni finite, macerie smaltite. Lunedì arrivano elettricista e idraulico.', check: 'Parti comuni protette', next: 'Tracce per gli impianti' },
+  { n: 'Impianti', p: 40, img: undefined, msg: 'Tracce chiuse solo dopo la prova dell’impianto idraulico. Ti mando le foto delle linee prima della chiusura.', check: 'Impianti fotografati prima di chiudere', next: 'Massetti' },
+  { n: 'Massetti', p: 60, img: pic('4.1-camera-via-sanremo-prima.webp'), msg: 'Massetti gettati. Servono alcuni giorni di asciugatura prima dei pavimenti, è già nel cronoprogramma.', check: 'Quote dei pavimenti verificate', next: 'Posa pavimenti e rivestimenti' },
+  { n: 'Finiture', p: 85, img: pic('6-cucina-angolo-cottura-e-finestra-dopo.jpg'), msg: 'Cucina pronta per il montaggio. Giovedì porte interne, venerdì tinteggiatura.', check: 'Finiture come da capitolato', next: 'Pulizia e collaudo' },
+  { n: 'Consegna', p: 100, img: pic('via-saorgio-camera-dopo.webp'), msg: 'Casa pronta. Ti consegno chiavi, dichiarazioni di conformità e documenti per la detrazione.', check: 'Documenti consegnati', next: 'Assistenza dopo i lavori' },
+];
+---
+<div class="diary" data-diary>
+  <div class="diary__steps">
+    <ol>
+      {phases.map((ph, i) => (
+        <li><button type="button" data-diary-step={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+          <span class="mono">{String(i + 1).padStart(2, '0')}</span><strong>{ph.n}</strong><i style={`--p:${ph.p}%`}></i>
+        </button></li>
+      ))}
+    </ol>
+    <p class="muted" set:html={hv('Ogni settimana foto, video e il punto della situazione sul tuo telefono, con il cronoprogramma condiviso. [DA CONFERMARE: cosa manda Novam oggi e con che frequenza]')} />
+  </div>
+  <div class="phone" aria-live="polite">
+    <div class="phone__notch"></div>
+    <div class="phone__scr">
+      <div class="phone__top"><span>Diario di cantiere</span><span class="mono" data-diary-pct>15%</span></div>
+      <div class="phone__prog"><i data-diary-bar style="--p:15%"></i></div>
+      {phases.map((ph, i) => (
+        <div class="phone__pane" data-diary-pane={i} hidden={i !== 0}>
+          <div class="phone__img">
+            {ph.img ? <img src={ph.img} alt="" loading="lazy" decoding="async" /> : (
+              <svg viewBox="0 0 100 70" aria-hidden="true"><rect width="100" height="70" fill="#1d1c1a"/><path d="M10 60V20h30v40M40 30h30v30M55 30V12h30v48" fill="none" stroke="#e2343b" stroke-width="1.2"/><path d="M14 52h22M44 52h22M60 40h22" stroke="#f3efe8" stroke-opacity=".5" stroke-dasharray="2 2"/></svg>
+            )}
+            <span class="phone__phase">Fase {i + 1} · {ph.n}</span>
+          </div>
+          <div class="phone__msg"><b>Lino</b><p>{ph.msg}</p></div>
+          <div class="phone__chk"><span>✓ {ph.check}</span><span class="muted">Prossimo: {ph.next}</span></div>
+        </div>
+      ))}
+    </div>
+  </div>
+</div>

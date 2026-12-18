@@ -1,0 +1,259 @@
+---
+import Base from '../layouts/Base.astro';
+import BeforeAfter from '../components/BeforeAfter.astro';
+import Calculator from '../components/Calculator.astro';
+import Compare from '../components/Compare.astro';
+import WorksMap from '../components/WorksMap.astro';
+import Xray from '../components/Xray.astro';
+import Diary from '../components/Diary.astro';
+import Faq from '../components/Faq.astro';
+import LeadForm from '../components/LeadForm.astro';
+import { site } from '../data/site';
+import { lavori, pic } from '../data/lavori';
+import { packs } from '../data/prices';
+import { homeFaq } from '../data/faq';
+import { hv } from '../lib/txt';
+
+const hero = pic('novam-ristrutturazioni-corso-ferrucci-01.jpg');
+const saorgio = lavori[0];
+const cards = lavori.filter((l) => l.cover).slice(0, 6);
+const steps = [
+  { t: 'Sopralluogo', d: 'Veniamo a vedere la casa e ascoltiamo cosa vuoi cambiare.', g: 'Gratis e senza impegno' },
+  { t: 'Rilievo e progetto', d: 'I nostri tecnici misurano l’immobile e disegnano la nuova distribuzione degli spazi.', g: 'Planimetria e render 3D' },
+  { t: 'Preventivo', d: 'Preventivo voce per voce sul progetto scelto e sul pacchetto Novam che preferisci.', g: 'Prezzo e cronoprogramma con le date di ogni fase' },
+  { t: 'Pratiche e materiali', d: 'Pratiche comunali, catastali e APE. Ti accompagniamo negli showroom dei nostri partner per le finiture.', g: 'Pratiche presentate da noi' },
+  { t: 'Cantiere e consegna', d: 'Lino coordina tutte le squadre e ti aggiorna fino alla consegna delle chiavi.', g: 'Casa finita e documenti per la detrazione' },
+];
+const trades = [
+  { n: 'Muratore', a: [0.5, 3], b: [0, 3] },
+  { n: 'Idraulico', a: [4.5, 2.5], b: [3, 2] },
+  { n: 'Elettricista', a: [2, 3.5], b: [3, 2.5] },
+  { n: 'Piastrellista', a: [8, 3], b: [5.5, 3] },
+  { n: 'Serramentista', a: [10.5, 2], b: [7, 1.5] },
+  { n: 'Imbianchino', a: [12, 2], b: [8.5, 2] },
+];
+const notDo = ['Solo pavimentazione', 'Solo rifacimento del bagno', 'Piccoli lavori di manutenzione', 'Solo fornitura di materiali', 'Solo decorazione'];
+---
+<Base faqs={homeFaq} service={{ name: 'Ristrutturazione completa di appartamenti a Torino', description: site.description, offers: packs.map((p) => ({ name: `Pacchetto ${p.name}`, perM2: p.perM2 })) }}>
+  <!-- HERO -->
+  <section class="hero" data-hero>
+    <div class="wrap">
+      <div class="hero__grid">
+        <div>
+          <p class="kicker">Ristrutturazioni chiavi in mano · Torino</p>
+          <h1 data-split>
+            <span class="ln"><span>Ristrutturazione</span></span>
+            <span class="ln"><span>completa a Torino,</span></span>
+            <span class="ln"><span><em>un solo referente</em></span></span>
+          </h1>
+          <p class="lead hero__lead">Progetto, pratiche, impianti e finiture li gestiamo noi. Prima di aprire il cantiere ricevi il cronoprogramma con le date di ogni fase, e il prezzo al m² lo trovi qui sotto.</p>
+          <div class="hero__ctas">
+            <a class="btn btn--red" href="#prezzi">Calcola budget e detrazione <span class="arr">→</span></a>
+            <a class="btn btn--ghost" href="#contatti">Prenota il sopralluogo</a>
+          </div>
+        </div>
+        <div class="hero__media" data-hero-media>
+          {hero && <div class="photo" data-hero-photo><img src={hero} alt="Appartamento in corso Ferrucci a Torino, ristrutturato da Novam" fetchpriority="high" decoding="async" width="1600" height="1067" /></div>}
+          <svg class="plan" data-plan viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect class="pbg" width="400" height="500" fill="#fbf9f5" />
+            <g>
+              <path class="w" d="M40 40 H360 V460 H40 Z" />
+              <path class="w" d="M40 220 H190 M230 220 H360 M200 40 V150 M200 190 V220 M270 220 V330 M270 370 V460 M40 330 H140 M180 330 H270" />
+              <path class="t" d="M190 220 A40 40 0 0 1 230 220 M200 150 A40 40 0 0 0 200 190 M140 330 A40 40 0 0 1 180 330 M270 330 A40 40 0 0 0 270 370" />
+              <path class="t" d="M80 40 V34 H160 V40 M250 40 V34 H330 V40 M360 260 H366 V320 H360 M40 380 H34 V440 H40" />
+              <path class="t" d="M290 400 h50 v40 h-50 z M300 240 h40 v60 h-40 z M60 60 h70 v30 h-70 z" />
+              <path class="dim" d="M40 480 H360 M40 474 V486 M360 474 V486" />
+            </g>
+            <text x="90" y="140">Soggiorno</text><text x="250" y="130">Cucina</text><text x="70" y="280">Camera</text><text x="290" y="290">Bagno</text><text x="80" y="400">Camera</text><text x="190" y="270">Ingresso</text>
+            <text class="r" x="168" y="496">Progetto Novam</text>
+          </svg>
+          <span class="hero__tag">Dal progetto alla casa</span>
+        </div>
+      </div>
+      <div class="proof">
+        <span><b>{site.rating.value}</b><span class="star">★</span> su Google, {site.rating.count} recensioni</span>
+        <span><b>da 550</b>€/m², prezzi pubblici</span>
+        <span><b>4</b>pacchetti chiavi in mano</span>
+        <span><b>1</b>referente, Lino, dal sopralluogo alla consegna</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div class="marquee__track" data-marquee>
+    {[0, 1].map(() => (<><span>Progetto</span><span>Pratiche</span><span class="it">Impianti</span><span>Massetti</span><span>Finiture</span><span class="it">Consegna</span></>))}
+  </div></div>
+
+  <!-- PROBLEMA: cronoprogramma -->
+  <section class="sec" id="perche">
+    <div class="wrap prob__grid" data-gantt-wrap>
+      <div class="prob__txt">
+        <p class="kicker">Perché le ristrutturazioni sforano</p>
+        <h2 data-reveal>Sei artigiani, nessuna <em>regia</em></h2>
+        <p class="lead" data-reveal>Muratore, idraulico ed elettricista lavorano ognuno con i suoi tempi. I lavori partono con una data di fine e finiscono mesi dopo, e quando qualcosa va storto ognuno dà la colpa a un altro.</p>
+        <p data-reveal>Con Novam hai una persona sola a cui chiedere: Lino coordina progettisti, squadre e fornitori, e il cronoprogramma lo ricevi scritto prima di aprire il cantiere.</p>
+      </div>
+      <div class="gantt" data-gantt aria-label="Esempio di cronoprogramma: prima senza coordinamento, poi con un'unica regia">
+        <span class="gantt__state" data-gantt-state>Senza regia</span>
+        <div class="gantt__head"><span></span>{Array.from({ length: 14 }, (_, i) => <span>S{i + 1}</span>)}</div>
+        {trades.map((t) => (
+          <div class="gantt__row"><span>{t.n}</span><div class="gantt__lane"><i class="bar" style={`--s:${t.a[0]};--d:${t.a[1]}`} data-a={t.a.join(',')} data-b={t.b.join(',')}></i></div></div>
+        ))}
+        <div class="gantt__end"><span>Settimane di cantiere, esempio illustrativo</span><b data-gantt-end>Fine: settimana 14+</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- METODO -->
+  <section class="sec dark method" id="metodo" data-method>
+    <div class="wrap method__top">
+      <div><p class="kicker">Il metodo Novam</p><h2 data-reveal>Cinque passi, <em>una</em> data di fine</h2></div>
+      <p class="lead" data-reveal>Sopralluogo, rilievo, bozza di progetto e preventivo sono gratuiti.</p>
+    </div>
+    <div class="method__track" data-method-track>
+      {steps.map((s, i) => (
+        <article class="step">
+          <span class="step__n">0{i + 1}</span>
+          <h3>{s.t}</h3>
+          <p>{s.d}</p>
+          <div class="step__get"><span>Cosa ricevi</span>{s.g}</div>
+        </article>
+      ))}
+    </div>
+    <div class="method__bar"><i data-method-bar></i></div>
+  </section>
+
+  <!-- CONFIGURATORE -->
+  <section class="sec" id="prezzi">
+    <div class="wrap">
+      <div class="sec__head">
+        <p class="kicker">Quanto costa ristrutturare casa a Torino</p>
+        <h2 data-reveal>Il tuo budget, <em>prima</em> del sopralluogo</h2>
+        <p class="lead" data-reveal>Con Novam una ristrutturazione completa costa da 550 a 1.200 € al m², secondo il pacchetto. Per 80 m² vuol dire da 44.000 a 96.000 €. Scegli superficie, tipo di casa e pacchetto: vedi subito quanto ti costa al netto della detrazione.</p>
+      </div>
+      <Calculator />
+    </div>
+  </section>
+
+  <!-- COMPARATORE -->
+  <section class="sec sand" id="pacchetti">
+    <div class="wrap">
+      <div class="sec__head">
+        <p class="kicker">I quattro pacchetti Novam</p>
+        <h2 data-reveal>Cosa cambia tra <span class="mono-h">550</span> e <span class="mono-h">1.200</span> €/m²</h2>
+      </div>
+      <Compare />
+    </div>
+  </section>
+
+  <!-- CANTIERI -->
+  <section class="sec" id="lavori">
+    <div class="wrap">
+      <div class="ba-split">
+        <div>
+          <p class="kicker">Cantieri consegnati</p>
+          <h2 data-reveal>Prima e <em>dopo</em>, stessa stanza</h2>
+          <p class="lead" data-reveal>Le foto sono dei cantieri Novam. Trascina il cursore, o scorri: la stanza si rifà da sola.</p>
+          <div class="ba-cap"><span><b>Via Saorgio</b>, Madonna di Campagna, Torino</span><span set:html={hv('[MQ] m² · durata prevista e reale [DA CONFERMARE]')} /></div>
+        </div>
+        {saorgio.ba?.[0]?.prima && saorgio.ba[0].dopo && (
+          <BeforeAfter prima={saorgio.ba[0].prima} dopo={saorgio.ba[0].dopo} alt="Camera in via Saorgio a Torino" scrub />
+        )}
+      </div>
+      <div class="works" style="margin-top:clamp(3rem,6vw,5rem)">
+        {cards.map((l) => (
+          <article class="card">
+            <div class="card__fig">
+              <div class="card__img"><img src={l.cover} alt={`${l.name}, lavoro Novam`} loading="lazy" decoding="async" /></div>
+              <div class="card__meta"><h3>{l.name}</h3><span set:html={hv(l.zone)} /></div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- DIETRO I MURI -->
+  <section class="sec dark" id="dietro-i-muri">
+    <div class="wrap">
+      <div class="sec__head">
+        <p class="kicker">Dietro i muri</p>
+        <h2 data-reveal>Quello che non <em>vedi</em> a lavori finiti</h2>
+        <p class="lead" data-reveal>Un bagno bello lo fotografano tutti. La differenza la fanno impianti, guaine e infissi prima che vengano chiusi.</p>
+      </div>
+      <Xray />
+    </div>
+  </section>
+
+  <!-- DIARIO -->
+  <section class="sec sand" id="diario">
+    <div class="wrap">
+      <div class="sec__head">
+        <p class="kicker">Il tuo cantiere dal telefono</p>
+        <h2 data-reveal>Diario di <em>cantiere</em></h2>
+      </div>
+      <Diary />
+    </div>
+  </section>
+
+  <!-- MAPPA -->
+  <section class="sec dark" id="mappa">
+    <div class="wrap">
+      <div class="sec__head">
+        <p class="kicker">Dove abbiamo lavorato</p>
+        <h2 data-reveal>Torino, via per <em>via</em></h2>
+      </div>
+      <WorksMap />
+    </div>
+  </section>
+
+  <!-- COSA NON FACCIAMO -->
+  <section class="sec" id="non-facciamo">
+    <div class="wrap nd">
+      <div>
+        <p class="kicker">Cosa non facciamo</p>
+        <h2 data-reveal>Solo ristrutturazioni <em>complete</em></h2>
+        <p class="lead" data-reveal>Lavoriamo con uno studio tecnico interno e squadre coordinate. Su un lavoro singolo pagheresti una struttura che non ti serve, e ti conviene un artigiano.</p>
+      </div>
+      <ul class="nd__list">{notDo.map((n) => <li data-strike><span>{n}</span></li>)}</ul>
+    </div>
+  </section>
+
+  <!-- CHI SIAMO -->
+  <section class="sec sand" id="chi-siamo">
+    <div class="wrap who">
+      <div>
+        <p class="kicker">Chi c’è dietro Novam</p>
+        <h2 data-reveal>Lino, e lo studio <em>tecnico</em> in casa</h2>
+      </div>
+      <div>
+        <p class="lead" data-reveal>Lino lavora nelle ristrutturazioni dal 1997, tra gestione di cantieri complessi e direzione lavori. Ha fondato Novam per portare lo stesso metodo nelle case: un referente, un cronoprogramma, un prezzo al m² scritto.</p>
+        <p data-reveal set:html={hv(`Novam è il marchio di Stabile Srl, in via Frejus 41/B a Torino, società costituita a ${site.companySince}. In ufficio lavorano [N PERSONE] persone tra tecnici e geometri. [FOTO VERE DEL TEAM E DELL'UFFICIO]`)} />
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="sec" id="domande">
+    <div class="wrap two">
+      <h2>Domande <em>frequenti</em></h2>
+      <Faq items={homeFaq} />
+    </div>
+  </section>
+
+  <!-- CONTATTI -->
+  <section class="sec dark" id="contatti">
+    <div class="wrap cta__grid">
+      <div>
+        <p class="kicker">Sopralluogo gratuito</p>
+        <h2 data-reveal>Vediamo la tua <em>casa</em></h2>
+        <p class="lead" set:html={hv('Ti richiamiamo [TEMPO DI RISPOSTA] per fissare il giorno. Sopralluogo, rilievo, bozza di progetto e preventivo sono gratuiti.')} />
+        <div class="cta__info">
+          <div><span>Telefono</span><a href={`tel:${site.phoneHref}`}><strong>{site.phone}</strong></a></div>
+          <div><span>WhatsApp</span><a href={`https://wa.me/${site.whatsapp}`}><strong>{site.whatsappLabel}</strong></a></div>
+          <div><span>Ufficio</span><strong>{site.street}, Torino</strong><br /><span style="text-transform:none;letter-spacing:0;font-weight:400">{site.hours}</span></div>
+        </div>
+      </div>
+      <LeadForm />
+    </div>
+  </section>
+</Base>

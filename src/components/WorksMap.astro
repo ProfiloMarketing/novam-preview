@@ -1,0 +1,26 @@
+---
+import { lavori } from '../data/lavori';
+import { hv } from '../lib/txt';
+const pins = lavori.filter((l) => l.lat != null).map((l) => ({ slug: l.slug, name: l.name, zone: l.zone, lat: l.lat, lng: l.lng, cover: l.cover }));
+---
+<div class="wmap" data-wmap data-pins={JSON.stringify(pins)}>
+  <div class="wmap__map" data-wmap-canvas role="region" aria-label="Mappa dei cantieri consegnati a Torino">
+    <p class="wmap__fallback">La mappa si carica quando arrivi qui.</p>
+  </div>
+  <div class="wmap__side">
+    <ol class="wmap__list">
+      {lavori.map((l, i) => (
+        <li><button type="button" data-wmap-item={l.slug} disabled={l.lat == null}>
+          <span class="mono">{String(i + 1).padStart(2, '0')}</span>
+          <span><strong>{l.name}</strong><small set:html={hv(l.zone)} /></span>
+        </button></li>
+      ))}
+    </ol>
+    <div class="wmap__visit">
+      <p class="cfg__lab cfg__lab--l">Prima di firmare</p>
+      <h3>Vieni a vedere un cantiere aperto</h3>
+      <p set:html={hv('Venti minuti con Lino in un cantiere in corso vicino a te: pulizia, squadre, impianti prima della chiusura. [DA CONFERMARE: Novam accetta visite su cantieri attivi]')} />
+      <a class="btn btn--light" href="#contatti" data-visit>Prenota una visita di 20 minuti <span class="arr">→</span></a>
+    </div>
+  </div>
+</div>

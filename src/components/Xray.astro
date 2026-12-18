@@ -1,0 +1,49 @@
+---
+// "Dietro i muri": a finished room with an x-ray lens that shows a schematic of what is inside walls and floor.
+// The schematic is illustrative. Hotspot texts: package contents from the 2025 price list, the conformity
+// declaration from D.M. 37/2008 (law); Novam's own working standards are marked DA CONFERMARE.
+import { hv } from '../lib/txt';
+import { pic } from '../data/lavori';
+const photo = pic('6-cucina-angolo-cottura-e-finestra-dopo.jpg');
+const spots = [
+  { x: 22, y: 30, t: 'Impianto elettrico', d: 'Livello 1 nei pacchetti Smart e Full, domotico da Excellent. A fine lavori consegniamo la dichiarazione di conformità prevista dal D.M. 37/2008.' },
+  { x: 64, y: 62, t: 'Impianto idraulico', d: 'Rifatto in tutti i pacchetti. [DA CONFERMARE: collettori ispezionabili e prova di tenuta prima di chiudere le tracce]' },
+  { x: 44, y: 84, t: 'Impermeabilizzazione', d: '[DA CONFERMARE: guaina sotto le piastrelle di bagno e doccia, prima della posa]' },
+  { x: 80, y: 18, t: 'Climatizzazione', d: 'Predisposizione in tutti i pacchetti, split nel pacchetto Excellent, impianto canalizzato nel Royal.' },
+  { x: 90, y: 46, t: 'Infissi', d: 'PVC nel Full, alluminio nell’Excellent, legno/alluminio nel Royal. [DA CONFERMARE: posa su controtelaio]' },
+];
+---
+<div class="xr" data-xr>
+  <div class="xr__stage" data-xr-stage>
+    {photo && <img class="xr__photo" src={photo} alt="Cucina ristrutturata da Novam in via Saorgio" loading="lazy" decoding="async" width="1600" height="1000" />}
+    <svg class="xr__plan" viewBox="0 0 100 62.5" preserveAspectRatio="none" aria-hidden="true">
+      <defs><pattern id="xg" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M4 0H0V4" fill="none" stroke="#e2343b" stroke-opacity=".18" stroke-width=".1"/></pattern></defs>
+      <rect width="100" height="62.5" fill="#0d1117" opacity=".82"/><rect width="100" height="62.5" fill="url(#xg)"/>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path class="xr__el" d="M22 19 V8 H80 V11 M22 19 V40 H10 M22 24 H48 V36 M80 11 V30 H90" />
+        <path class="xr__w" d="M64 39 V54 H30 V48 M64 46 H76 V40 M30 54 V58 H50" />
+        <path class="xr__h" d="M60 39 V50 H36 V45 M60 44 H72" />
+        <path class="xr__imp" d="M24 52 H70 M24 54.5 H70 M24 57 H70" />
+        <rect class="xr__win" x="86" y="18" width="10" height="22" />
+      </g>
+      <g class="xr__dots"><circle cx="22" cy="19" r=".9"/><circle cx="48" cy="36" r=".9"/><circle cx="64" cy="39" r=".9"/><circle cx="76" cy="40" r=".9"/></g>
+    </svg>
+    {spots.map((s, i) => (
+      <button type="button" class="xr__spot" style={`--x:${s.x}%;--y:${s.y}%`} data-xr-spot={i} aria-label={s.t}><span>{i + 1}</span></button>
+    ))}
+    <span class="xr__hint">Muovi il mouse o tocca i numeri: vedi cosa c’è dietro i muri</span>
+  </div>
+  <div class="xr__side">
+    <div class="xr__tog" role="group" aria-label="Vista">
+      <button type="button" aria-pressed="true" data-xr-mode="lens">Lente</button>
+      <button type="button" aria-pressed="false" data-xr-mode="full">Muri aperti</button>
+      <button type="button" aria-pressed="false" data-xr-mode="off">Casa finita</button>
+    </div>
+    <ol class="xr__list">
+      {spots.map((s, i) => (
+        <li data-xr-item={i}><button type="button" data-xr-spot={i}><span class="mono">{String(i + 1).padStart(2, '0')}</span><strong>{s.t}</strong></button><p set:html={hv(s.d)} /></li>
+      ))}
+    </ol>
+    <p class="xr__legal muted">Schema illustrativo, non il progetto di questa cucina.</p>
+  </div>
+</div>

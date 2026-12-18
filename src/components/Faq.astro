@@ -1,0 +1,14 @@
+---
+import type { Faq } from '../lib/schema';
+import { hv } from '../lib/txt';
+interface Props { items: Faq[] }
+const { items } = Astro.props;
+---
+<div class="faq">
+  {items.map((f, i) => (
+    <details open={i === 0}>
+      <summary><span>{f.q}</span><i aria-hidden="true"></i></summary>
+      <div class="ans"><p set:html={hv(f.a)} /></div>
+    </details>
+  ))}
+</div>

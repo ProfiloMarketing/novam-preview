@@ -1,0 +1,12 @@
+---
+interface Props { prima: string; dopo: string; alt: string; scrub?: boolean }
+const { prima, dopo, alt, scrub = false } = Astro.props;
+---
+<div class="ba" data-ba data-scrub={scrub ? '' : undefined}>
+  <img src={prima} alt={`${alt}, prima dei lavori`} loading="eager" decoding="async" width="1600" height="1000" />
+  <div class="ba__after"><img src={dopo} alt={`${alt}, dopo i lavori`} loading="eager" decoding="async" width="1600" height="1000" /></div>
+  <span class="ba__lab ba__lab--a">Prima</span>
+  <span class="ba__lab ba__lab--b">Dopo</span>
+  <span class="ba__line"></span>
+  <button class="ba__knob" type="button" role="slider" aria-label="Sposta per confrontare prima e dopo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">⟷</button>
+</div>

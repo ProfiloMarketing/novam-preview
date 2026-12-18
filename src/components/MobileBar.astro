@@ -1,0 +1,9 @@
+---
+import { site } from '../data/site';
+import { u } from '../lib/url';
+---
+<nav class="mbar" aria-label="Contatti rapidi">
+  <a href={`tel:${site.phoneHref}`}>Chiama</a>
+  <a href={`https://wa.me/${site.whatsapp}`}>WhatsApp</a>
+  <a href="#contatti">Sopralluogo gratuito</a>
+</nav>

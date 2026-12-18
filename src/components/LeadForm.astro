@@ -1,0 +1,20 @@
+---
+import { isPreview } from '../lib/url';
+import { packs } from '../data/prices';
+---
+<form class="form" data-form novalidate>
+  <div class="f"><label for="nome">Nome</label><input id="nome" name="nome" autocomplete="name" required /></div>
+  <div class="f"><label for="tel">Telefono</label><input id="tel" name="telefono" type="tel" autocomplete="tel" required /></div>
+  <div class="f"><label for="comune">Comune dell'immobile</label><input id="comune" name="comune" required /></div>
+  <div class="f"><label for="mq">m² dell'appartamento</label><input id="mq" name="mq" inputmode="numeric" /></div>
+  <div class="f"><label for="pacchetto">Pacchetto che ti interessa</label>
+    <select id="pacchetto" name="pacchetto"><option value="">Non lo so ancora</option>{packs.map((p) => <option value={p.id}>{p.name} · {p.perM2} €/m²</option>)}</select></div>
+  <div class="f"><label for="quando">Quando vuoi iniziare</label>
+    <select id="quando" name="quando"><option>Entro 3 mesi</option><option>Tra 3 e 6 mesi</option><option>Oltre 6 mesi</option><option>Sto solo valutando</option></select></div>
+  <input type="hidden" name="richiesta" value="sopralluogo" data-form-kind />
+  <input type="hidden" name="configurazione" value="" data-form-cfg />
+  <p class="form__cfg mono" data-form-cfg-view hidden></p>
+  <p class="form__priv">Solo ristrutturazioni complete. Usiamo i tuoi dati solo per richiamarti e fissare il sopralluogo.</p>
+  <button class="btn btn--red" type="submit">Prenota il sopralluogo gratuito <span class="arr">→</span></button>
+  <p class="form__msg" data-form-msg hidden>{isPreview ? 'Anteprima: il modulo non invia dati. Sul sito vero la richiesta arriva nel CRM con la configurazione scelta.' : 'Grazie, ti richiamiamo a breve.'}</p>
+</form>

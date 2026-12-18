@@ -1,0 +1,77 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource/jetbrains-mono/500.css';
+import '../styles/global.css';
+import { site } from '../data/site';
+import { pageUpdated } from '../data/dates.mjs';
+import { buildGraph, abs, type Faq, type PageType } from '../lib/schema';
+import { u, isPreview } from '../lib/url';
+import { plain } from '../lib/txt';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import MobileBar from '../components/MobileBar.astro';
+
+interface Props {
+  title?: string; description?: string; faqs?: Faq[]; crumbs?: { name: string; path: string }[];
+  service?: Parameters<typeof buildGraph>[0]['service']; pageType?: PageType; image?: string;
+}
+const { title = site.title, description = site.description, faqs, crumbs, service, pageType, image } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const pagePath = Astro.url.pathname.slice(base.length) || '/';
+const canonical = abs(pagePath);
+const ogImage = image ? new URL(image, site.url).toString() : abs(site.ogImage);
+const graph = JSON.stringify(buildGraph({ path: pagePath, title, description, image: ogImage, modified: pageUpdated(pagePath), pageType, faqs, crumbs, service }));
+const index = site.indexable && !isPreview;
+---
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{plain(title)}</title>
+    <meta name="description" content={plain(description)} />
+    <meta name="theme-color" content="#f3efe8" />
+    <meta name="robots" content={index ? 'index, follow, max-image-preview:large, max-snippet:-1' : 'noindex, nofollow'} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={u('/favicon.svg')} type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="it_IT" />
+    <meta property="og:site_name" content={site.brandLong} />
+    <meta property="og:title" content={plain(title)} />
+    <meta property="og:description" content={plain(description)} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="alternate" type="text/plain" href={u('/llms.txt')} title="llms.txt" />
+    <link rel="sitemap" type="application/xml" href={u('/sitemap-index.xml')} />
+    <script type="application/ld+json" set:html={graph} />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    {isPreview && <script is:inline>(function(){var on=true;try{on=localStorage.getItem('novam-ex')!=='0'}catch(e){}if(on)document.documentElement.classList.add('pv-ex');})();</script>}
+  </head>
+  <body>
+    <a class="skip" href="#main">Vai al contenuto</a>
+    {isPreview && (
+      <div class="preview-ribbon" data-ribbon>
+        <p><strong>Anteprima del nuovo sito Novam</strong> · <span class="pv-when-ex">numeri e prezzi di esempio (bordo rosso tratteggiato), non reali</span><span class="pv-when-ph">in giallo i dati che servono da Novam</span> · foto di Novam · il modulo non invia dati</p>
+        <button type="button" class="pv-toggle" data-pv-toggle hidden><span class="pv-when-ph">Mostra dati di esempio</span><span class="pv-when-ex">Mostra cosa manca</span></button>
+      </div>
+    )}
+    <Header />
+    <main id="main"><slot /></main>
+    <Footer />
+    <MobileBar />
+    {isPreview && (
+      <script is:inline>(function(){
+        var root=document.documentElement,marks=[].slice.call(document.querySelectorAll('mark.ph[data-ex]')),seen={};
+        marks.forEach(function(m){var k=m.textContent,alts=m.getAttribute('data-ex').split('|');m.setAttribute('data-ph',k);seen[k]=(seen[k]||0)+1;m.setAttribute('data-ex-v',alts[(seen[k]-1)%alts.length]);});
+        function apply(){var on=root.classList.contains('pv-ex');marks.forEach(function(m){m.textContent=on?m.getAttribute('data-ex-v'):m.getAttribute('data-ph');});document.dispatchEvent(new Event('pv-change'));}
+        apply();
+        var b=document.querySelector('[data-pv-toggle]');if(!b)return;b.hidden=false;
+        b.addEventListener('click',function(){var on=root.classList.toggle('pv-ex');try{localStorage.setItem('novam-ex',on?'1':'0')}catch(e){}apply();});
+      })();</script>
+    )}
+    <script>import '../scripts/main.js';</script>
+  </body>
+</html>

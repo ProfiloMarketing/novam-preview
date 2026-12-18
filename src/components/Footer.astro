@@ -1,0 +1,27 @@
+---
+import { site } from '../data/site';
+import { hv } from '../lib/txt';
+import { lavori } from '../data/lavori';
+---
+<footer class="ftr">
+  <div class="wrap">
+    <p class="ftr__big" aria-hidden="true">NOVAM</p>
+    <div class="ftr__grid">
+      <div><h3>Sede</h3><p>{site.street}<br />{site.postalCode} {site.locality}<br />{site.hours}</p></div>
+      <div><h3>Contatti</h3>
+        <ul>
+          <li><a href={`tel:${site.phoneHref}`}>{site.phone}</a></li>
+          <li><a href={`https://wa.me/${site.whatsapp}`} rel="noopener">WhatsApp {site.whatsappLabel}</a></li>
+          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li><a href={site.gbpUrl} rel="noopener">Recensioni Google</a></li>
+        </ul>
+      </div>
+      <div><h3>Cantieri</h3><ul>{lavori.slice(0, 6).map((l) => <li>{l.name}</li>)}</ul></div>
+      <div><h3>Seguici</h3><ul><li><a href={site.sameAs[0]} rel="noopener">Instagram</a></li><li><a href={site.sameAs[1]} rel="noopener">Facebook</a></li></ul></div>
+    </div>
+    <div class="ftr__legal">
+      <p set:html={hv(`${site.brandLong} è un marchio di ${site.legalName}, ${site.street}, ${site.postalCode} ${site.locality}. P.IVA ${site.vat} · REA ${site.rea} · Capitale sociale ${site.capital} · Società costituita a ${site.companySince}; Lino lavora nelle ristrutturazioni dal ${site.sinceYear}.`)} />
+      <p>Sito di <a href="https://www.profilomarketing.it/">Profilo Marketing</a></p>
+    </div>
+  </div>
+</footer>
