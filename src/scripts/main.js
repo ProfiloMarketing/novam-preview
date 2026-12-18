@@ -301,7 +301,7 @@ if (xr) {
     handle.addEventListener('keydown', (e) => { autoSweep = false; if (e.key === 'ArrowLeft') setScan(scanPct - 5); if (e.key === 'ArrowRight') setScan(scanPct + 5); });
   }
 
-  const LABELS = { scan: 'VISTA: SCANSIONE', el: 'VISTA: SOLO ELETTRICO', water: 'VISTA: IDRAULICO E GUAINE', off: 'VISTA: CASA FINITA' };
+  const LABELS = { scan: 'VISTA: SCHEMA', el: 'VISTA: SOLO ELETTRICO', water: 'VISTA: IDRAULICO E GUAINE', off: 'VISTA: CASA FINITA' };
   const setMode = (m) => {
     mode = m;
     xr.classList.remove('is-off', 'is-full', 'is-el', 'is-water');

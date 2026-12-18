@@ -203,8 +203,8 @@ const notDo = ['Solo pavimentazione', 'Solo rifacimento del bagno', 'Piccoli lav
     <div class="wrap">
       <div class="sec__head">
         <p class="kicker">Pagamenti a stato avanzamento</p>
-        <h2 data-reveal>Paghi a fase verificata, <em>mai</em> al buio</h2>
-        <p class="lead" data-reveal>Ogni tranche segue una fase precisa del cantiere. Seleziona uno step per vedere quali lavorazioni si controllano con Lino prima di passare alla fase successiva.</p>
+        <h2 data-reveal>Paghi a fase <em>verificata</em></h2>
+        <p class="lead" data-reveal set:html={hv('Ogni rata segue una fase precisa del cantiere. Seleziona una fase per vedere cosa si controlla con Lino prima di passare alla successiva. [DA CONFERMARE: Novam fa pagare per fasi, e con quali rate]')} />
       </div>
       <SalPayments />
     </div>
