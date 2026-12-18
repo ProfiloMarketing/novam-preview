@@ -5,6 +5,8 @@ import Calculator from '../components/Calculator.astro';
 import Compare from '../components/Compare.astro';
 import WorksMap from '../components/WorksMap.astro';
 import Xray from '../components/Xray.astro';
+import Fears from '../components/Fears.astro';
+import SalPayments from '../components/SalPayments.astro';
 import Diary from '../components/Diary.astro';
 import Faq from '../components/Faq.astro';
 import LeadForm from '../components/LeadForm.astro';
@@ -181,6 +183,30 @@ const notDo = ['Solo pavimentazione', 'Solo rifacimento del bagno', 'Piccoli lav
         <p class="lead" data-reveal>Un bagno bello lo fotografano tutti. La differenza la fanno impianti, guaine e infissi prima che vengano chiusi.</p>
       </div>
       <Xray />
+    </div>
+  </section>
+
+  <!-- SEI DUBBI, SEI REGOLE SCRITTE -->
+  <section class="sec dark fears-sec" id="garanzie">
+    <div class="wrap">
+      <div class="sec__head">
+        <p class="kicker">I sei dubbi prima di firmare</p>
+        <h2 data-reveal>Clicca la paura, leggi la <em>regola</em></h2>
+        <p class="lead" data-reveal>Chi ristruttura casa a Torino si fa sempre le stesse sei domande. Apri ogni scheda per vedere cosa prevede il metodo Novam e cosa va scritto prima di aprire il cantiere.</p>
+      </div>
+      <Fears />
+    </div>
+  </section>
+
+  <!-- PAGAMENTI A FASE VERIFICATA (SAL) -->
+  <section class="sec" id="pagamenti">
+    <div class="wrap">
+      <div class="sec__head">
+        <p class="kicker">Pagamenti a stato avanzamento</p>
+        <h2 data-reveal>Paghi a fase verificata, <em>mai</em> al buio</h2>
+        <p class="lead" data-reveal>Ogni tranche segue una fase precisa del cantiere. Seleziona uno step per vedere quali lavorazioni si controllano con Lino prima di passare alla fase successiva.</p>
+      </div>
+      <SalPayments />
     </div>
   </section>
 

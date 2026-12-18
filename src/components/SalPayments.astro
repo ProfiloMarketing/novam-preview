@@ -1,0 +1,100 @@
+---
+// Payment milestones tied to inspected phases. Exact percentages and sign-off checklist must be confirmed by Novam
+// before production: placeholders render in preview mode via hv() and examples.ts.
+import { hv } from '../lib/txt';
+import { pic } from '../data/lavori';
+
+const stages = [
+  {
+    n: '01',
+    title: 'Progetto, pratiche e avvio cantiere',
+    pct: '[SAL 1]',
+    img: pic('via-saorgio-camera-prima.webp'),
+    short: 'Rilievo definitivo, presentazione pratiche edilizie, allestimento e demolizioni.',
+    checks: [
+      'Pratica edilizia presentata dallo studio tecnico interno',
+      'Demolizioni e smaltimento macerie completati',
+      '[DA CONFERMARE: protezione parti comuni condominiali posata]',
+    ],
+  },
+  {
+    n: '02',
+    title: 'Impianti a muro aperto e verifica',
+    pct: '[SAL 2]',
+    img: pic('4.1-camera-via-sanremo-prima.webp'),
+    short: 'Impianto elettrico e idraulico posati prima della chiusura delle tracce.',
+    checks: [
+      'Linee elettriche (Liv. 1 o domotico) e predisposizione clima posate',
+      'Impianto idraulico completo pronto per la verifica',
+      '[DA CONFERMARE: prova di tenuta e foto delle tracce inviate al cliente]',
+    ],
+  },
+  {
+    n: '03',
+    title: 'Massetti, cartongessi e rivestimenti',
+    pct: '[SAL 3]',
+    img: pic('5-bagno-verso-finestra-ortigara-scaled-e1707226424885.webp'),
+    short: 'Massetti asciugati, posa pavimenti e rivestimenti nei bagni e in cucina.',
+    checks: [
+      'Massetti rifatti e quote pavimenti verificate',
+      'Posa ceramiche e maioliche secondo il pacchetto scelto',
+      '[DA CONFERMARE: guaina impermeabile nei bagni prima della posa]',
+    ],
+  },
+  {
+    n: '04',
+    title: 'Infissi, porte interne e finiture',
+    pct: '[SAL 4]',
+    img: pic('6-cucina-angolo-cottura-e-finestra-dopo.jpg'),
+    short: 'Montaggio serramenti esterni, porte interne, sanitari e tinteggiatura.',
+    checks: [
+      'Infissi esterni e portoncino blindato installati (da Full in su)',
+      'Porte interne, sanitari e rubinetterie montati',
+      'Decorazioni e tinteggiature completate',
+    ],
+  },
+  {
+    n: '05',
+    title: 'Collaudo finale, chiavi e conformità',
+    pct: '[SAL 5]',
+    img: pic('via-saorgio-camera-dopo.webp'),
+    short: 'Pulizia fine cantiere, controllo finale con Lino e consegna dei documenti.',
+    checks: [
+      'Pulizia fine cantiere completata',
+      'Dichiarazioni di Conformità degli impianti (D.M. 37/08)',
+      'Documentazione pratiche, catasto, APE e detrazione fiscale',
+    ],
+  },
+];
+---
+<div class="sal" data-sal>
+  <div class="sal__steps" role="tablist" aria-label="Fasi di pagamento a stato avanzamento lavori">
+    {stages.map((st, i) => (
+      <button type="button" class="sal__btn" data-sal-btn={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+        <span class="mono sal__n">{st.n}</span>
+        <span class="sal__t"><strong>{st.title}</strong><small>{st.short}</small></span>
+        <span class="mono sal__pct" set:html={hv(st.pct)} />
+      </button>
+    ))}
+  </div>
+
+  <aside class="sal__panel" aria-live="polite">
+    {stages.map((st, i) => (
+      <div class="sal__pane" data-sal-pane={i} hidden={i !== 0}>
+        {st.img && (
+          <div class="sal__img">
+            <img src={st.img} alt={`${st.title}, foto da cantiere Novam`} loading="lazy" decoding="async" />
+            <span class="sal__badge mono">Fase {st.n} · Verifica con Lino</span>
+          </div>
+        )}
+        <div class="sal__body">
+          <p class="sal__k mono">Cosa verifichi prima di questa rata</p>
+          <ul>
+            {st.checks.map((c) => <li set:html={hv(c)} />)}
+          </ul>
+          <p class="sal__note" set:html={hv('Le percentuali reali degli stati di avanzamento (SAL) e i criteri di firma di ogni fase vanno confermati con Novam [DA CONFERMARE: schema pagamenti reale].')} />
+        </div>
+      </div>
+    ))}
+  </aside>
+</div>

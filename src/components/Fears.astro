@@ -1,0 +1,72 @@
+---
+// Six real fears homeowners have before signing a complete renovation, paired with Novam's written rule.
+// Facts from Novam's 2025 price list PDF, March 2026 landing and D.M. 37/08; unconfirmed details carry DA CONFERMARE.
+import { hv } from '../lib/txt';
+
+const items = [
+  {
+    code: '01 / BUDGET',
+    fear: 'A metà cantiere saltano fuori 15.000 € di extra non previsti.',
+    why: 'Preventivi scritti "a corpo" su un foglio solo che lasciano fuori demolizioni, smaltimenti e pratiche.',
+    ruleTitle: 'Preventivo voce per voce prima di iniziare',
+    rule: 'Dopo il rilievo ricevi il preventivo dettagliato sul progetto scelto. [DA CONFERMARE: nessuna variante extra parte senza firma scritta del cliente]',
+  },
+  {
+    code: '02 / TEMPI',
+    fear: 'Promettono tre mesi e ne passano sei mentre pago l’affitto.',
+    why: 'Artigiani separati che non si coordinano e lasciano il cantiere fermo per settimane.',
+    ruleTitle: 'Cronoprogramma con le date di ogni fase',
+    rule: 'Prima di aprire il cantiere ricevi il cronoprogramma e Lino coordina tutte le squadre. [DA CONFERMARE: se la penale sui ritardi citata in Chi siamo è nel contratto]',
+  },
+  {
+    code: '03 / IMPIANTI',
+    fear: 'Sotto le piastrelle lavorano male e poi coprono tutto.',
+    why: 'Perdite d’acqua o circuiti sottodimensionati che saltano fuori a casa già abitata.',
+    ruleTitle: 'Impianti certificati e verificati prima di chiudere',
+    rule: 'A fine lavori ricevi le Dichiarazioni di Conformità previste dal D.M. 37/08. [DA CONFERMARE: prova di tenuta idraulica e foto delle tracce prima della chiusura]',
+  },
+  {
+    code: '04 / MATERIALI',
+    fear: 'In showroom scelgo una finitura e in cantiere montano altro.',
+    why: 'Capitolati generici dove "gres" o "infisso" possono voler dire qualunque fascia.',
+    ruleTitle: 'Scelta negli showroom partner con massimali chiari',
+    rule: 'Ti accompagniamo negli showroom dei partner e nel listino i massimali sono scritti (ceramiche fino a 25 €/m² in Full ed Excellent, 50 €/m² in Royal). [DA CONFERMARE: codici e serie esatti nel capitolato firmato]',
+  },
+  {
+    code: '05 / CONDOMINIO',
+    fear: 'Ascensore rigato, scale sporche e liti con l’amministratore.',
+    why: 'Nei condomini di Torino il regolamento su orari e parti comuni blocca chi lavora senza metodo.',
+    ruleTitle: 'Pratiche comunali gestite dallo studio tecnico',
+    rule: 'Lo studio tecnico interno presenta CILA/SCIA, catasto e APE. [DA CONFERMARE: protezione standard di ascensore e scale dal giorno 1]',
+  },
+  {
+    code: '06 / CONTROLLO',
+    fear: 'Lavoro tutto il giorno e non posso passare in cantiere ogni mattina.',
+    why: 'Accorgersi di un errore a fine mese quando ormai serve demolire per sistemarlo.',
+    ruleTitle: 'Un solo referente che ti aggiorna ogni settimana',
+    rule: 'Parli solo con Lino dall’inizio alla consegna, senza rincorrere sei artigiani. [DA CONFERMARE: cadenza degli aggiornamenti foto/video settimanali]',
+  },
+];
+---
+<div class="fears" data-fears>
+  {items.map((it) => (
+    <button type="button" class="fear" data-fear aria-pressed="false">
+      <div class="fear__top">
+        <span class="mono">{it.code}</span>
+        <span class="fear__tag mono" data-fear-tag>Dubbio</span>
+      </div>
+      <div class="fear__front">
+        <h3>"{it.fear}"</h3>
+        <p>{it.why}</p>
+      </div>
+      <div class="fear__back">
+        <h3>{it.ruleTitle}</h3>
+        <p set:html={hv(it.rule)} />
+      </div>
+      <div class="fear__foot mono">
+        <span data-fear-cta>Apri la regola Novam</span>
+        <span>→</span>
+      </div>
+    </button>
+  ))}
+</div>

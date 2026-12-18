@@ -1,49 +1,85 @@
 ---
-// "Dietro i muri": a finished room with an x-ray lens that shows a schematic of what is inside walls and floor.
-// The schematic is illustrative. Hotspot texts: package contents from the 2025 price list, the conformity
-// declaration from D.M. 37/2008 (law); Novam's own working standards are marked DA CONFERMARE.
+// "Dietro i muri": Novam's finished room paired with an interactive under-the-wall technical schematic
+// (animated point-cloud canvas + laser sweep curtain + isolatable electrical/plumbing/waterproofing layers).
+// Clearly labelled as an illustrative schematic: real site macro photos replace it once shot with Novam.
 import { hv } from '../lib/txt';
 import { pic } from '../data/lavori';
 const photo = pic('6-cucina-angolo-cottura-e-finestra-dopo.jpg');
 const spots = [
-  { x: 22, y: 30, t: 'Impianto elettrico', d: 'Livello 1 nei pacchetti Smart e Full, domotico da Excellent. A fine lavori consegniamo la dichiarazione di conformità prevista dal D.M. 37/2008.' },
-  { x: 64, y: 62, t: 'Impianto idraulico', d: 'Rifatto in tutti i pacchetti. [DA CONFERMARE: collettori ispezionabili e prova di tenuta prima di chiudere le tracce]' },
-  { x: 44, y: 84, t: 'Impermeabilizzazione', d: '[DA CONFERMARE: guaina sotto le piastrelle di bagno e doccia, prima della posa]' },
-  { x: 80, y: 18, t: 'Climatizzazione', d: 'Predisposizione in tutti i pacchetti, split nel pacchetto Excellent, impianto canalizzato nel Royal.' },
-  { x: 90, y: 46, t: 'Infissi', d: 'PVC nel Full, alluminio nell’Excellent, legno/alluminio nel Royal. [DA CONFERMARE: posa su controtelaio]' },
+  { x: 20, y: 34, c: '#f5b942', t: 'Impianto elettrico', d: 'Livello 1 nei pacchetti Smart e Full, domotico da Excellent. A fine lavori consegniamo la dichiarazione di conformità prevista dal D.M. 37/08.' },
+  { x: 60, y: 64, c: '#57c7ff', t: 'Impianto idraulico', d: 'Rifatto in tutti i pacchetti. [DA CONFERMARE: collettori ispezionabili, prova di tenuta e foto delle tracce prima di chiudere]' },
+  { x: 42, y: 84, c: '#48d597', t: 'Massetti e impermeabilizzazione', d: 'Massetti inclusi in tutti i pacchetti. [DA CONFERMARE: guaina impermeabile sotto le piastrelle di bagno e doccia prima della posa]' },
+  { x: 52, y: 18, c: '#e2343b', t: 'Climatizzazione', d: 'Predisposizione in tutti i pacchetti, split nel pacchetto Excellent, impianto canalizzato nel Royal.' },
+  { x: 86, y: 46, c: '#f3efe8', t: 'Infissi esterni', d: 'PVC nel Full, alluminio nell’Excellent, legno/alluminio nel Royal. [DA CONFERMARE: posa su controtelaio a taglio termico]' },
 ];
 ---
 <div class="xr" data-xr>
   <div class="xr__stage" data-xr-stage>
     {photo && <img class="xr__photo" src={photo} alt="Cucina ristrutturata da Novam in via Saorgio" loading="lazy" decoding="async" width="1600" height="1000" />}
-    <svg class="xr__plan" viewBox="0 0 100 62.5" preserveAspectRatio="none" aria-hidden="true">
-      <defs><pattern id="xg" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M4 0H0V4" fill="none" stroke="#e2343b" stroke-opacity=".18" stroke-width=".1"/></pattern></defs>
-      <rect width="100" height="62.5" fill="#0d1117" opacity=".82"/><rect width="100" height="62.5" fill="url(#xg)"/>
-      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-        <path class="xr__el" d="M22 19 V8 H80 V11 M22 19 V40 H10 M22 24 H48 V36 M80 11 V30 H90" />
-        <path class="xr__w" d="M64 39 V54 H30 V48 M64 46 H76 V40 M30 54 V58 H50" />
-        <path class="xr__h" d="M60 39 V50 H36 V45 M60 44 H72" />
-        <path class="xr__imp" d="M24 52 H70 M24 54.5 H70 M24 57 H70" />
-        <rect class="xr__win" x="86" y="18" width="10" height="22" />
-      </g>
-      <g class="xr__dots"><circle cx="22" cy="19" r=".9"/><circle cx="48" cy="36" r=".9"/><circle cx="64" cy="39" r=".9"/><circle cx="76" cy="40" r=".9"/></g>
-    </svg>
+
+    <div class="xr__scan" data-xr-scan>
+      <canvas class="xr__canvas" data-xr-canvas aria-hidden="true"></canvas>
+      <svg class="xr__plan" viewBox="0 0 100 62.5" preserveAspectRatio="none" aria-hidden="true">
+        <g stroke="rgba(87,199,255,0.2)" stroke-width=".18" fill="none">
+          <path d="M0 10 H100 M0 52 H100 M16 10 V52 M80 10 V52" />
+          <path d="M16 10 L0 0 M80 10 L100 0 M16 52 L0 62.5 M80 52 L100 62.5" />
+        </g>
+        <g class="xr__grp xr__grp--el" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="14" y="16" width="7" height="10" rx=".6" stroke="#f5b942" stroke-width=".45" fill="rgba(245,185,66,.12)" />
+          <path class="xr__el xr__flow" d="M17.5 16 V10 H52 V14 M17.5 26 V42 H30 M21 21 H48 V34 H56 M52 10 H84 V24" />
+          <circle cx="17.5" cy="21" r=".9" fill="#f5b942" />
+          <circle cx="30" cy="42" r=".75" fill="#f5b942" />
+          <text x="12" y="14.5" fill="#f5b942" font-size="1.8" font-family="JetBrains Mono, monospace">QUADRO · D.M. 37/08</text>
+        </g>
+        <g class="xr__grp xr__grp--w" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="54" y="38" width="10" height="4.6" rx=".6" stroke="#57c7ff" stroke-width=".45" fill="rgba(87,199,255,.14)" />
+          <path class="xr__w xr__flow" d="M58 42.6 V54 H26 V47 M60 42.6 V56 H76 V44" />
+          <path class="xr__h xr__flow" d="M56 42.6 V52.5 H28 V47 M62 42.6 V54.5 H74 V44" />
+          <text x="51" y="36.6" fill="#57c7ff" font-size="1.8" font-family="JetBrains Mono, monospace">IMPIANTO IDRAULICO</text>
+        </g>
+        <g class="xr__grp xr__grp--imp" fill="none">
+          <polygon points="20,49 74,49 84,59.5 10,59.5" fill="rgba(72,213,151,.14)" stroke="#48d597" stroke-width=".35" stroke-dasharray="1.2 .8" />
+          <text x="23" y="57.8" fill="#48d597" font-size="1.8" font-family="JetBrains Mono, monospace">MASSETTO E GUAINA</text>
+        </g>
+        <g class="xr__grp xr__grp--hvac" fill="none">
+          <rect x="28" y="8.5" width="42" height="3.2" rx=".5" stroke="#e2343b" stroke-width=".38" fill="rgba(226,52,59,.14)" />
+          <rect class="xr__win" x="80" y="15" width="13" height="27" rx=".5" stroke-dasharray="1 .7" />
+        </g>
+      </svg>
+    </div>
+
+    <div class="xr__beam" aria-hidden="true"></div>
+    <button type="button" class="xr__handle" data-xr-handle role="slider" aria-label="Sposta la barra di ispezione sotto intonaco" aria-valuemin="0" aria-valuemax="100" aria-valuenow="56">⟷</button>
+
+    <div class="xr__hud-top">
+      <span class="xr__chip mono"><i class="xr__dot"></i> SCHEMA IMPIANTI · D.M. 37/08</span>
+      <span class="xr__chip mono" data-xr-status>VISTA: SCANSIONE</span>
+    </div>
+
     {spots.map((s, i) => (
-      <button type="button" class="xr__spot" style={`--x:${s.x}%;--y:${s.y}%`} data-xr-spot={i} aria-label={s.t}><span>{i + 1}</span></button>
+      <button type="button" class={`xr__spot${i === 0 ? ' is-on' : ''}`} style={`--x:${s.x}%;--y:${s.y}%;--sc:${s.c}`} data-xr-spot={i} aria-label={s.t}><span>{i + 1}</span></button>
     ))}
-    <span class="xr__hint">Muovi il mouse o tocca i numeri: vedi cosa c’è dietro i muri</span>
+    <span class="xr__hint">Trascina la barra o scegli un impianto per ispezionare lo schema sotto intonaco</span>
   </div>
+
   <div class="xr__side">
-    <div class="xr__tog" role="group" aria-label="Vista">
-      <button type="button" aria-pressed="true" data-xr-mode="lens">Lente</button>
-      <button type="button" aria-pressed="false" data-xr-mode="full">Muri aperti</button>
+    <div class="xr__tog xr__tog--4" role="group" aria-label="Livello di vista">
+      <button type="button" aria-pressed="true" data-xr-mode="scan">Scansione</button>
+      <button type="button" aria-pressed="false" data-xr-mode="el">Elettrico</button>
+      <button type="button" aria-pressed="false" data-xr-mode="water">Idraulico</button>
       <button type="button" aria-pressed="false" data-xr-mode="off">Casa finita</button>
     </div>
     <ol class="xr__list">
       {spots.map((s, i) => (
-        <li data-xr-item={i}><button type="button" data-xr-spot={i}><span class="mono">{String(i + 1).padStart(2, '0')}</span><strong>{s.t}</strong></button><p set:html={hv(s.d)} /></li>
+        <li class={i === 0 ? 'is-on' : undefined} data-xr-item={i}>
+          <button type="button" data-xr-spot={i}>
+            <span class="mono">{String(i + 1).padStart(2, '0')}</span>
+            <strong>{s.t}</strong>
+          </button>
+          <p><span set:html={hv(s.d)} /></p>
+        </li>
       ))}
     </ol>
-    <p class="xr__legal muted">Schema illustrativo, non il progetto di questa cucina.</p>
+    <p class="xr__legal muted">Schema illustrativo su foto reale di Via Saorgio (non è il progetto esecutivo di questa cucina). In produzione si affiancano foto reali da cantiere a muro aperto.</p>
   </div>
 </div>

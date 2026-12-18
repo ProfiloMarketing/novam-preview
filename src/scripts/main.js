@@ -7,7 +7,7 @@ gsap.registerPlugin(ScrollTrigger);
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-const fmt = (n) => Math.round(n).toLocaleString('it-IT');
+const fmt = (n) => Math.round(n).toLocaleString('it-IT', { useGrouping: 'always' });
 
 /* ---------- Scroll position rules (see ~/.claude/CLAUDE.md): links open at the top, Back/Forward restore. ---------- */
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -54,14 +54,17 @@ const hdr = $('[data-hdr]');
 const rib = $('[data-ribbon]');
 if (rib) document.documentElement.style.setProperty('--rib', `${rib.offsetHeight}px`);
 let lastY = 0;
-addEventListener('scroll', () => {
+const syncHeader = () => {
   const y = scrollY;
   if (rib) document.documentElement.style.setProperty('--rib', `${Math.max(0, rib.offsetHeight - y)}px`);
-  hdr.classList.toggle('is-solid', y > 40);
+  hdr.classList.toggle('is-solid', y > 10);
   hdr.classList.toggle('is-hidden', y > 300 && y > lastY + 4);
-  if (y < lastY - 4) hdr.classList.remove('is-hidden');
+  if (y < lastY - 4 || y <= 40) hdr.classList.remove('is-hidden');
   lastY = y;
-}, { passive: true });
+};
+addEventListener('scroll', syncHeader, { passive: true });
+if (lenis) lenis.on('scroll', syncHeader);
+syncHeader();
 
 /* ---------- Hero intro: lines rise, the floor plan draws itself, then wipes away to the finished flat ---------- */
 const plan = $('[data-plan]');
@@ -194,65 +197,167 @@ if (wmap) {
     const pins = JSON.parse(wmap.dataset.pins);
     const box = $('[data-wmap-canvas]', wmap); box.innerHTML = '';
     const map = L.map(box, { scrollWheelZoom: false, zoomControl: true, attributionControl: true }).setView([45.06, 7.62], 12);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap', className: 'osm-dark' }).addTo(map);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, keepBuffer: 4, attribution: '&copy; OpenStreetMap', className: 'osm-dark' }).addTo(map);
     const markers = {};
     pins.forEach((p) => {
       const icon = L.divIcon({ className: '', html: '<div class="pin"></div>', iconSize: [18, 18], iconAnchor: [9, 9] });
       markers[p.slug] = L.marker([p.lat, p.lng], { icon, title: p.name }).addTo(map)
         .bindPopup(`${p.cover ? `<img src="${p.cover}" alt="">` : ''}<p><strong>${p.name}</strong><br>${p.zone}</p>`);
     });
-    map.fitBounds(L.latLngBounds(pins.map((p) => [p.lat, p.lng])).pad(0.15));
+    const fixMap = () => map.invalidateSize();
+    map.fitBounds(L.latLngBounds(pins.map((p) => [p.lat, p.lng])).pad(0.18));
+    requestAnimationFrame(fixMap);
+    setTimeout(fixMap, 350);
+    new ResizeObserver(fixMap).observe(box);
+    map.on('moveend', fixMap);
     $$('[data-wmap-item]', wmap).forEach((b) => b.addEventListener('click', () => {
       const m = markers[b.dataset.wmapItem]; if (!m) return;
       $$('[data-wmap-item]', wmap).forEach((x) => x.classList.toggle('is-on', x === b));
-      map.flyTo(m.getLatLng(), 15, { duration: 1.2 }); setTimeout(() => m.openPopup(), 900);
+      map.flyTo(m.getLatLng(), 15, { duration: 1.1 }); setTimeout(() => { fixMap(); m.openPopup(); }, 850);
     }));
   }, { rootMargin: '400px' });
   io.observe(wmap);
 }
 $$('[data-visit]').forEach((a) => a.addEventListener('click', () => { const k = $('[data-form-kind]'); if (k) k.value = 'visita-cantiere'; }));
 
-/* ---------- X-ray ---------- */
+/* ---------- X-ray (animated point-cloud canvas + laser curtain + filter modes) ---------- */
 const xr = $('[data-xr]');
 if (xr) {
   const stage = $('[data-xr-stage]', xr);
-  const R = () => Math.max(90, stage.offsetWidth * 0.16);
-  let mode = 'lens';
-  stage.addEventListener('pointermove', (e) => {
-    if (mode !== 'lens') return;
+  const canvas = $('[data-xr-canvas]', xr);
+  const handle = $('[data-xr-handle]', xr);
+  const statusEl = $('[data-xr-status]', xr);
+  const ctx = canvas ? canvas.getContext('2d') : null;
+  let mode = 'scan';
+  let scanPct = 56;
+  let dragging = false;
+  let autoSweep = motion;
+  let dir = 1;
+  let inView = false;
+  let pts = [];
+
+  const buildPts = (w, h) => {
+    pts = [];
+    for (let i = 0; i < 820; i++) {
+      const r = Math.random();
+      let x, y, c, sz;
+      if (r < 0.34) { x = Math.random() * w; y = h * (0.72 + Math.random() * 0.28); c = '72,213,151'; sz = 1.1 + Math.random(); }
+      else if (r < 0.64) { x = w * (0.08 + Math.random() * 0.42); y = h * (0.14 + Math.random() * 0.64); c = Math.random() < 0.35 ? '245,185,66' : '87,199,255'; sz = 1 + Math.random() * 1.1; }
+      else if (r < 0.88) { x = w * (0.38 + Math.random() * 0.54); y = h * (0.24 + Math.random() * 0.54); c = Math.random() < 0.3 ? '255,107,107' : '87,199,255'; sz = 1 + Math.random() * 1.1; }
+      else { x = Math.random() * w; y = h * (0.05 + Math.random() * 0.2); c = '226,52,59'; sz = 1 + Math.random(); }
+      pts.push({ x, y, c, sz, ph: Math.random() * Math.PI * 2 });
+    }
+  };
+  const resizeXr = () => {
+    if (!canvas || !ctx) return;
     const r = stage.getBoundingClientRect();
-    stage.style.setProperty('--mx', `${e.clientX - r.left}px`); stage.style.setProperty('--my', `${e.clientY - r.top}px`);
-    stage.style.setProperty('--rad', `${R()}px`);
-  });
-  stage.addEventListener('pointerleave', () => mode === 'lens' && stage.style.setProperty('--rad', '0px'));
-  const setMode = (m) => { mode = m; xr.classList.toggle('is-full', m === 'full'); xr.classList.toggle('is-off', m === 'off'); $$('[data-xr-mode]', xr).forEach((b) => b.setAttribute('aria-pressed', b.dataset.xrMode === m)); };
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.floor(r.width * dpr));
+    canvas.height = Math.max(1, Math.floor(r.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buildPts(r.width, r.height);
+  };
+  const setScan = (p) => {
+    scanPct = Math.max(6, Math.min(94, p));
+    stage.style.setProperty('--scan-x', `${scanPct.toFixed(2)}%`);
+    if (handle) handle.setAttribute('aria-valuenow', String(Math.round(scanPct)));
+  };
+  let lastT = 0;
+  const drawXr = (t) => {
+    if (!inView || !canvas || !ctx) return;
+    const dt = Math.min(40, t - lastT || 16); lastT = t;
+    if (autoSweep && mode === 'scan' && !dragging) {
+      scanPct += dir * (dt * 0.01);
+      if (scanPct >= 82) dir = -1;
+      if (scanPct <= 22) dir = 1;
+      setScan(scanPct);
+    }
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    ctx.clearRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(87,199,255,0.07)'; ctx.lineWidth = 1;
+    for (let gx = 0; gx < w; gx += 42) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
+    for (let gy = 0; gy < h; gy += 42) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
+    const bx = (scanPct / 100) * w;
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      const boost = Math.max(0, 1 - Math.abs(p.x - bx) / 90);
+      const a = 0.2 + 0.22 * Math.sin(t * 0.002 + p.ph) + boost * 0.55;
+      ctx.fillStyle = `rgba(${p.c},${Math.min(0.95, a).toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.sz + boost, 0, Math.PI * 2); ctx.fill();
+    }
+    requestAnimationFrame(drawXr);
+  };
+  new IntersectionObserver((en) => {
+    inView = en[0].isIntersecting;
+    if (inView) { resizeXr(); lastT = performance.now(); requestAnimationFrame(drawXr); }
+  }, { rootMargin: '120px' }).observe(stage);
+  new ResizeObserver(resizeXr).observe(stage);
+
+  if (handle) {
+    const move = (cx) => { const r = stage.getBoundingClientRect(); setScan(((cx - r.left) / r.width) * 100); };
+    handle.addEventListener('pointerdown', (e) => { dragging = true; autoSweep = false; handle.setPointerCapture(e.pointerId); move(e.clientX); });
+    handle.addEventListener('pointermove', (e) => dragging && move(e.clientX));
+    handle.addEventListener('pointerup', () => (dragging = false));
+    handle.addEventListener('keydown', (e) => { autoSweep = false; if (e.key === 'ArrowLeft') setScan(scanPct - 5); if (e.key === 'ArrowRight') setScan(scanPct + 5); });
+  }
+
+  const LABELS = { scan: 'VISTA: SCANSIONE', el: 'VISTA: SOLO ELETTRICO', water: 'VISTA: IDRAULICO E GUAINE', off: 'VISTA: CASA FINITA' };
+  const setMode = (m) => {
+    mode = m;
+    xr.classList.remove('is-off', 'is-full', 'is-el', 'is-water');
+    if (m === 'off') xr.classList.add('is-off');
+    else if (m === 'el') xr.classList.add('is-full', 'is-el');
+    else if (m === 'water') xr.classList.add('is-full', 'is-water');
+    else { autoSweep = false; setScan(58); }
+    $$('[data-xr-mode]', xr).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.xrMode === m)));
+    if (statusEl) statusEl.textContent = LABELS[m] || '';
+  };
   $$('[data-xr-mode]', xr).forEach((b) => b.addEventListener('click', () => setMode(b.dataset.xrMode)));
-  if (matchMedia('(hover: none)').matches) setMode('full');
+
+  const SPOT_X = [32, 72, 56, 66, 92];
   const pick = (i) => {
     $$('[data-xr-item]', xr).forEach((li) => li.classList.toggle('is-on', li.dataset.xrItem === String(i)));
     $$('.xr__spot', xr).forEach((s) => s.classList.toggle('is-on', s.dataset.xrSpot === String(i)));
-    const s = $(`.xr__spot[data-xr-spot="${i}"]`, xr);
-    if (s && mode === 'lens') { stage.style.setProperty('--mx', s.style.getPropertyValue('--x')); stage.style.setProperty('--my', s.style.getPropertyValue('--y')); stage.style.setProperty('--rad', `${R()}px`); }
+    if (mode === 'scan') { autoSweep = false; setScan(SPOT_X[Number(i)] || 60); }
   };
   $$('[data-xr-spot]', xr).forEach((b) => b.addEventListener('click', () => pick(b.dataset.xrSpot)));
-  pick(0);
-  if (motion) gsap.from('.xr__spot', { scale: 0, duration: 0.8, ease: 'back.out(2)', stagger: 0.12, scrollTrigger: { trigger: xr, start: 'top 70%' } });
+  setScan(56);
 }
 
-/* ---------- Diary ---------- */
+/* ---------- Six Fears -> Six Written Rules ---------- */
+$$('[data-fear]').forEach((card) => {
+  card.addEventListener('click', () => {
+    const open = card.getAttribute('aria-pressed') === 'true';
+    card.setAttribute('aria-pressed', String(!open));
+    const tag = $('[data-fear-tag]', card);
+    const cta = $('[data-fear-cta]', card);
+    if (tag) tag.textContent = open ? 'Dubbio' : 'Regola Novam';
+    if (cta) cta.textContent = open ? 'Apri la regola Novam' : 'Torna al dubbio';
+  });
+});
+
+/* ---------- SAL Payment Milestones ---------- */
+const sal = $('[data-sal]');
+if (sal) {
+  const btns = $$('[data-sal-btn]', sal);
+  const panes = $$('[data-sal-pane]', sal);
+  btns.forEach((b, i) => b.addEventListener('click', () => {
+    btns.forEach((x, k) => x.setAttribute('aria-pressed', String(k === i)));
+    panes.forEach((p, k) => (p.hidden = k !== i));
+  }));
+}
+
+/* ---------- Diary (clickable without scroll-pin overlap) ---------- */
 const diary = $('[data-diary]');
 if (diary) {
   const btns = $$('[data-diary-step]', diary);
   const show = (i) => {
-    btns.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+    btns.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
     $$('[data-diary-pane]', diary).forEach((p, k) => (p.hidden = k !== i));
     const pct = $('[data-diary-step="' + i + '"] i', diary).style.getPropertyValue('--p');
     $('[data-diary-pct]', diary).textContent = pct; $('[data-diary-bar]', diary).style.setProperty('--p', pct);
   };
   btns.forEach((b, i) => b.addEventListener('click', () => show(i)));
-  if (motion && innerWidth > 860) {
-    ScrollTrigger.create({ trigger: diary, start: 'top 25%', end: '+=1200', pin: true, scrub: true, onUpdate: (s) => { const i = Math.min(btns.length - 1, Math.floor(s.progress * btns.length)); if (btns[i].getAttribute('aria-pressed') !== 'true') show(i); } });
-  }
 }
 
 /* ---------- Cosa non facciamo: strike-through on scroll ---------- */
