@@ -2,9 +2,9 @@
 import { packs, groups, eur } from '../data/prices';
 const cell = (v: boolean | string) => (v === true ? '<span class="ok" aria-label="Compreso">●</span>' : v === false ? '<span class="no" aria-label="Non compreso">–</span>' : v);
 ---
-<div class="cmp" data-cmp>
+<div class="cmp only-diff" data-cmp>
   <div class="cmp__bar">
-    <label class="sw-row"><input type="checkbox" data-cmp-diff /><span class="sw"><i></i></span> Mostra solo le differenze</label>
+    <label class="sw-row"><input type="checkbox" data-cmp-diff checked /><span class="sw"><i></i></span> Mostra solo le differenze</label>
     <p class="muted">Totali per <b class="mono" data-cmp-m2>80</b> m², dal listino Novam</p>
   </div>
   <p class="cmp__hint mono">Scorri verso destra per confrontare tutti i 4 pacchetti →</p>

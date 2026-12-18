@@ -6,8 +6,7 @@ import Compare from '../components/Compare.astro';
 import WorksMap from '../components/WorksMap.astro';
 import Xray from '../components/Xray.astro';
 import Fears from '../components/Fears.astro';
-import SalPayments from '../components/SalPayments.astro';
-import Diary from '../components/Diary.astro';
+import Fasi from '../components/Fasi.astro';
 import Faq from '../components/Faq.astro';
 import LeadForm from '../components/LeadForm.astro';
 import { site } from '../data/site';
@@ -18,14 +17,7 @@ import { hv } from '../lib/txt';
 
 const hero = pic('novam-ristrutturazioni-corso-ferrucci-01.jpg');
 const saorgio = lavori[0];
-const cards = lavori.filter((l) => l.cover).slice(0, 6);
-const steps = [
-  { t: 'Sopralluogo', d: 'Veniamo a vedere la casa e ascoltiamo cosa vuoi cambiare.', g: 'Gratis e senza impegno' },
-  { t: 'Rilievo e progetto', d: 'I nostri tecnici misurano l’immobile e disegnano la nuova distribuzione degli spazi.', g: 'Planimetria e render 3D' },
-  { t: 'Preventivo', d: 'Preventivo voce per voce sul progetto scelto e sul pacchetto Novam che preferisci.', g: 'Prezzo e cronoprogramma con le date di ogni fase' },
-  { t: 'Pratiche e materiali', d: 'Pratiche comunali, catastali e APE. Ti accompagniamo negli showroom dei nostri partner per le finiture.', g: 'Pratiche presentate da noi' },
-  { t: 'Cantiere e consegna', d: 'Lino coordina tutte le squadre e ti aggiorna fino alla consegna delle chiavi.', g: 'Casa finita e documenti per la detrazione' },
-];
+const cards = lavori.filter((l) => l.cover).slice(0, 3);
 const trades = [
   { n: 'Muratore', a: [0.5, 3], b: [0, 3] },
   { n: 'Idraulico', a: [4.5, 2.5], b: [3, 2] },
@@ -105,25 +97,6 @@ const notDo = ['Solo pavimentazione', 'Solo rifacimento del bagno', 'Piccoli lav
     </div>
   </section>
 
-  <!-- METODO -->
-  <section class="sec dark method" id="metodo" data-method>
-    <div class="wrap method__top">
-      <div><p class="kicker">Il metodo Novam</p><h2 data-reveal>Cinque passi, <em>una</em> data di fine</h2></div>
-      <p class="lead" data-reveal>Sopralluogo, rilievo, bozza di progetto e preventivo sono gratuiti.</p>
-    </div>
-    <div class="method__track" data-method-track>
-      {steps.map((s, i) => (
-        <article class="step">
-          <span class="step__n">0{i + 1}</span>
-          <h3>{s.t}</h3>
-          <p>{s.d}</p>
-          <div class="step__get"><span>Cosa ricevi</span>{s.g}</div>
-        </article>
-      ))}
-    </div>
-    <div class="method__bar"><i data-method-bar></i></div>
-  </section>
-
   <!-- CONFIGURATORE -->
   <section class="sec" id="prezzi">
     <div class="wrap">
@@ -174,6 +147,29 @@ const notDo = ['Solo pavimentazione', 'Solo rifacimento del bagno', 'Piccoli lav
     </div>
   </section>
 
+  <!-- MAPPA -->
+  <section class="sec dark" id="mappa">
+    <div class="wrap">
+      <div class="sec__head">
+        <p class="kicker">Dove abbiamo lavorato</p>
+        <h2 data-reveal>Torino, via per <em>via</em></h2>
+      </div>
+      <WorksMap />
+    </div>
+  </section>
+
+  <!-- FASI: metodo, diario e pagamenti in una sezione -->
+  <section class="sec sand" id="fasi">
+    <div class="wrap">
+      <div class="sec__head">
+        <p class="kicker">Come lavoriamo</p>
+        <h2 data-reveal>Cinque fasi, <em>una</em> data di fine</h2>
+        <p class="lead" data-reveal>Per ogni fase: cosa succede in cantiere, cosa ti arriva sul telefono e cosa si controlla prima della rata.</p>
+      </div>
+      <Fasi />
+    </div>
+  </section>
+
   <!-- DIETRO I MURI -->
   <section class="sec dark" id="dietro-i-muri">
     <div class="wrap">
@@ -186,6 +182,23 @@ const notDo = ['Solo pavimentazione', 'Solo rifacimento del bagno', 'Piccoli lav
     </div>
   </section>
 
+  <!-- CHI SIAMO + COSA NON FACCIAMO -->
+  <section class="sec" id="chi-siamo">
+    <div class="wrap nd">
+      <div>
+        <p class="kicker">Chi c’è dietro Novam</p>
+        <h2 data-reveal>Lino, lo studio tecnico e solo ristrutturazioni <em>complete</em></h2>
+        <p class="lead" data-reveal>Lino lavora nelle ristrutturazioni dal 1997, tra gestione di cantieri complessi e direzione lavori. Ha fondato Novam per portare lo stesso metodo nelle case: un referente, un cronoprogramma, un prezzo al m² scritto.</p>
+        <p data-reveal set:html={hv(`Novam è il marchio di Stabile Srl, in via Frejus 41/B a Torino, società costituita a ${site.companySince}. In ufficio lavorano [N PERSONE] persone tra tecnici e geometri. [FOTO VERE DEL TEAM E DELL'UFFICIO]`)} />
+        <p data-reveal>Lavoriamo con uno studio tecnico interno e squadre coordinate: su un lavoro singolo pagheresti una struttura che non ti serve, e ti conviene un artigiano.</p>
+      </div>
+      <div>
+        <p class="kicker">Cosa non facciamo</p>
+        <ul class="nd__list">{notDo.map((n) => <li data-strike><span>{n}</span></li>)}</ul>
+      </div>
+    </div>
+  </section>
+
   <!-- SEI DUBBI, SEI REGOLE SCRITTE -->
   <section class="sec dark fears-sec" id="garanzie">
     <div class="wrap">
@@ -195,66 +208,6 @@ const notDo = ['Solo pavimentazione', 'Solo rifacimento del bagno', 'Piccoli lav
         <p class="lead" data-reveal>Chi ristruttura casa a Torino si fa sempre le stesse sei domande. Apri ogni scheda per vedere cosa prevede il metodo Novam e cosa va scritto prima di aprire il cantiere.</p>
       </div>
       <Fears />
-    </div>
-  </section>
-
-  <!-- PAGAMENTI A FASE VERIFICATA (SAL) -->
-  <section class="sec" id="pagamenti">
-    <div class="wrap">
-      <div class="sec__head">
-        <p class="kicker">Pagamenti a stato avanzamento</p>
-        <h2 data-reveal>Paghi a fase <em>verificata</em></h2>
-        <p class="lead" data-reveal set:html={hv('Ogni rata segue una fase precisa del cantiere. Seleziona una fase per vedere cosa si controlla con Lino prima di passare alla successiva. [DA CONFERMARE: Novam fa pagare per fasi, e con quali rate]')} />
-      </div>
-      <SalPayments />
-    </div>
-  </section>
-
-  <!-- DIARIO -->
-  <section class="sec sand" id="diario">
-    <div class="wrap">
-      <div class="sec__head">
-        <p class="kicker">Il tuo cantiere dal telefono</p>
-        <h2 data-reveal>Diario di <em>cantiere</em></h2>
-      </div>
-      <Diary />
-    </div>
-  </section>
-
-  <!-- MAPPA -->
-  <section class="sec dark" id="mappa">
-    <div class="wrap">
-      <div class="sec__head">
-        <p class="kicker">Dove abbiamo lavorato</p>
-        <h2 data-reveal>Torino, via per <em>via</em></h2>
-      </div>
-      <WorksMap />
-    </div>
-  </section>
-
-  <!-- COSA NON FACCIAMO -->
-  <section class="sec" id="non-facciamo">
-    <div class="wrap nd">
-      <div>
-        <p class="kicker">Cosa non facciamo</p>
-        <h2 data-reveal>Solo ristrutturazioni <em>complete</em></h2>
-        <p class="lead" data-reveal>Lavoriamo con uno studio tecnico interno e squadre coordinate. Su un lavoro singolo pagheresti una struttura che non ti serve, e ti conviene un artigiano.</p>
-      </div>
-      <ul class="nd__list">{notDo.map((n) => <li data-strike><span>{n}</span></li>)}</ul>
-    </div>
-  </section>
-
-  <!-- CHI SIAMO -->
-  <section class="sec sand" id="chi-siamo">
-    <div class="wrap who">
-      <div>
-        <p class="kicker">Chi c’è dietro Novam</p>
-        <h2 data-reveal>Lino, e lo studio <em>tecnico</em> in casa</h2>
-      </div>
-      <div>
-        <p class="lead" data-reveal>Lino lavora nelle ristrutturazioni dal 1997, tra gestione di cantieri complessi e direzione lavori. Ha fondato Novam per portare lo stesso metodo nelle case: un referente, un cronoprogramma, un prezzo al m² scritto.</p>
-        <p data-reveal set:html={hv(`Novam è il marchio di Stabile Srl, in via Frejus 41/B a Torino, società costituita a ${site.companySince}. In ufficio lavorano [N PERSONE] persone tra tecnici e geometri. [FOTO VERE DEL TEAM E DELL'UFFICIO]`)} />
-      </div>
     </div>
   </section>
 

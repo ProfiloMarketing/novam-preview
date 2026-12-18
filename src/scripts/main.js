@@ -104,7 +104,7 @@ if (gantt) {
   const end = $('[data-gantt-end]', gantt);
   const setOrdered = (on) => { state.textContent = on ? 'Con la regia di Lino' : 'Senza regia'; state.style.background = on ? '#141414' : ''; end.textContent = on ? 'Fine: settimana 10, scritta nel cronoprogramma' : 'Fine: settimana 14+'; };
   if (motion) {
-    const tl = gsap.timeline({ scrollTrigger: { trigger: '[data-gantt-wrap]', start: 'top 18%', end: '+=900', scrub: 0.8, pin: innerWidth > 900, onUpdate: (s) => setOrdered(s.progress > 0.6) } });
+    const tl = gsap.timeline({ scrollTrigger: { trigger: '[data-gantt-wrap]', start: 'top 18%', end: '+=550', scrub: 0.8, pin: innerWidth > 900, onUpdate: (s) => setOrdered(s.progress > 0.6) } });
     bars.forEach((b, i) => {
       const [bs, bd] = b.dataset.b.split(',').map(Number);
       tl.to(b, { '--s': bs, '--d': bd, duration: 1, ease: 'power3.inOut' }, i * 0.08);
@@ -115,17 +115,6 @@ if (gantt) {
   } else setOrdered(true);
 }
 
-
-/* ---------- Method: pinned horizontal track ---------- */
-const track = $('[data-method-track]');
-if (track && motion) {
-  const mm = gsap.matchMedia();
-  mm.add('(min-width: 761px)', () => {
-    const dist = () => track.scrollWidth - innerWidth;
-    gsap.to(track, { x: () => -dist(), ease: 'none', scrollTrigger: { trigger: '[data-method]', start: 'top top', end: () => `+=${dist()}`, scrub: 0.6, pin: true, invalidateOnRefresh: true } });
-    gsap.to('[data-method-bar]', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '[data-method]', start: 'top top', end: () => `+=${dist()}`, scrub: true } });
-  });
-}
 
 /* ---------- Before / after ---------- */
 $$('[data-ba]').forEach((ba) => {

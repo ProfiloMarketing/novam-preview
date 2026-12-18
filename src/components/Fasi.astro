@@ -1,0 +1,158 @@
+---
+// "Le fasi del cantiere": one section instead of three (Metodo, Pagamenti a fase verificata, Diario di cantiere).
+// For each phase: what happens, what the client sees on the phone, what is checked before that payment.
+// Checklists and payment placeholders come from Gemini's SalPayments.astro, phone messages from Diary.astro.
+// Unconfirmed practices carry DA CONFERMARE; rata percentages are placeholders ([SAL n] in examples.ts).
+import { hv } from '../lib/txt';
+import { pic } from '../data/lavori';
+
+const phases = [
+  {
+    t: 'Progetto e pratiche', pct: '[SAL 1]', img: undefined,
+    d: 'Sopralluogo, rilievo, bozza di progetto e preventivo sono gratuiti. Firmato il preventivo, lo studio tecnico presenta le pratiche e si apre il cantiere.',
+    msg: 'Pratica presentata. Lunedì allestiamo il cantiere: ti mando il cronoprogramma con le date di ogni fase.',
+    checks: ['Pratica edilizia presentata dallo studio tecnico interno', 'Cronoprogramma con le date di ogni fase consegnato', 'Scale e ascensore del condominio protetti [DA CONFERMARE: protezione standard delle parti comuni]'],
+  },
+  {
+    t: 'Demolizioni e impianti', pct: '[SAL 2]', img: pic('via-saorgio-camera-prima.webp'),
+    d: 'Demolizioni e smaltimenti, poi impianto elettrico e idraulico nuovi, con le tracce ancora aperte.',
+    msg: 'Demolizioni finite e macerie smaltite. Ti mando le foto delle linee prima di chiudere le tracce.',
+    checks: ['Demolizioni e smaltimento macerie completati', 'Linee elettriche e predisposizione clima posate', 'Prova di tenuta e foto delle tracce inviate al cliente [DA CONFERMARE]'],
+  },
+  {
+    t: 'Massetti e rivestimenti', pct: '[SAL 3]', img: pic('4.1-camera-via-sanremo-prima.webp'),
+    d: 'Massetti rifatti, poi pavimenti e rivestimenti di bagni e cucina secondo il pacchetto scelto.',
+    msg: 'Massetti gettati. Servono alcuni giorni di asciugatura prima dei pavimenti, è già nel cronoprogramma.',
+    checks: ['Massetti rifatti e quote dei pavimenti verificate', 'Ceramiche e maioliche posate secondo il pacchetto', 'Guaina impermeabile nei bagni prima della posa [DA CONFERMARE]'],
+  },
+  {
+    t: 'Infissi e finiture', pct: '[SAL 4]', img: pic('6-cucina-angolo-cottura-e-finestra-dopo.jpg'),
+    d: 'Infissi esterni e portoncino (dal pacchetto Full), porte interne, sanitari, tinteggiatura.',
+    msg: 'Cucina pronta per il montaggio. Giovedì porte interne, venerdì tinteggiatura.',
+    checks: ['Infissi esterni e portoncino blindato installati (da Full in su)', 'Porte interne, sanitari e rubinetterie montati', 'Decorazioni e tinteggiature completate'],
+  },
+  {
+    t: 'Consegna', pct: '[SAL 5]', img: pic('via-saorgio-camera-dopo.webp'),
+    d: 'Pulizia, controllo finale con Lino, chiavi e documenti.',
+    msg: 'Casa pronta. Ti consegno chiavi, dichiarazioni di conformità e documenti per la detrazione.',
+    checks: ['Pulizia fine cantiere completata', 'Dichiarazioni di conformità degli impianti (D.M. 37/08)', 'Documenti di pratiche, catasto, APE e detrazione fiscale'],
+  },
+];
+const pctOf = (i: number) => `${Math.round(((i + 1) / phases.length) * 100)}%`;
+---
+<div class="fz" data-fz>
+  <ol class="fz__list" role="tablist" aria-label="Fasi del cantiere">
+    {phases.map((p, i) => (
+      <li>
+        <button type="button" role="tab" class="fz__btn" data-fz-btn={i} aria-selected={i === 0 ? 'true' : 'false'}>
+          <span class="mono fz__n">0{i + 1}</span>
+          <span class="fz__t"><strong>{p.t}</strong><small>{p.d}</small></span>
+          <span class="mono fz__pct" set:html={hv(`Rata ${p.pct}`)} />
+          <i class="fz__bar" aria-hidden="true"><b></b></i>
+        </button>
+      </li>
+    ))}
+  </ol>
+
+  <div class="fz__stage">
+    <div class="phone" aria-live="polite">
+      <div class="phone__notch"></div>
+      <div class="phone__scr">
+        <div class="phone__top"><span>Diario di cantiere</span><span class="mono" data-fz-pct>{pctOf(0)}</span></div>
+        <div class="phone__prog"><i data-fz-prog style={`--p:${pctOf(0)}`}></i></div>
+        {phases.map((p, i) => (
+          <div class="phone__pane" data-fz-pane={i} hidden={i !== 0}>
+            <div class="phone__img">
+              {p.img ? <img src={p.img} alt="" loading="lazy" decoding="async" /> : (
+                <svg viewBox="0 0 100 70" aria-hidden="true"><rect width="100" height="70" fill="#fbf9f5"/><path d="M12 10h76v50H12zM12 34h34M58 34h30M50 10v18M50 40v20M70 34v26" fill="none" stroke="#141414" stroke-width="1.2"/><path d="M12 64h76" stroke="#e2343b" stroke-width=".8"/></svg>
+              )}
+              <span class="phone__phase">Fase {i + 1} · {p.t}</span>
+            </div>
+            <div class="phone__msg"><b>Lino</b><p>{p.msg}</p></div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="fz__card">
+      <p class="cfg__lab">Prima di questa rata si controlla</p>
+      {phases.map((p, i) => (
+        <div data-fz-check={i} hidden={i !== 0}>
+          <ul class="fz__checks">{p.checks.map((c) => <li set:html={hv(c)} />)}</ul>
+        </div>
+      ))}
+      <p class="fz__note muted" set:html={hv('Aggiornamenti ogni settimana sul telefono, con foto e cronoprogramma condiviso. [DA CONFERMARE: cosa manda Novam oggi, se si paga per fasi e con quali rate]')} />
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .fz { display: grid; grid-template-columns: 1.1fr auto .9fr; gap: clamp(1.5rem, 3vw, 3rem); align-items: center; }
+  .fz__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .fz__btn { width: 100%; display: grid; grid-template-columns: 2.4rem 1fr auto; gap: .2rem 1rem; align-items: baseline; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 1rem 0; cursor: pointer; color: var(--mute); transition: color .3s; position: relative; }
+  .fz__btn strong { font-size: clamp(1.1rem, 1rem + .6vw, 1.5rem); font-weight: 650; font-variation-settings: 'wdth' 82; display: block; }
+  .fz__btn small { display: none; font-size: .9rem; color: var(--ink-2); margin-top: .35rem; line-height: 1.45; }
+  .fz__btn[aria-selected='true'] { color: var(--ink); }
+  .fz__btn[aria-selected='true'] small { display: block; }
+  .fz__n { font-size: .8rem; }
+  .fz__btn[aria-selected='true'] .fz__n { color: var(--red); }
+  .fz__pct { font-size: .78rem; white-space: nowrap; }
+  .fz__bar { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; overflow: hidden; }
+  .fz__bar b { display: block; height: 100%; background: var(--red); transform-origin: left; transform: scaleX(0); }
+  .fz__btn[aria-selected='true'] .fz__bar b { animation: fzbar var(--fz-dur, 5s) linear forwards; }
+  .fz.is-paused .fz__btn[aria-selected='true'] .fz__bar b { animation: none; transform: scaleX(1); }
+  @keyframes fzbar { to { transform: scaleX(1); } }
+  .fz__stage { display: contents; }
+  .fz__card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: 1.6rem; align-self: center; }
+  .fz__checks { list-style: none; margin: 0 0 1.2rem; padding: 0; display: grid; gap: .75rem; }
+  .fz__checks li { display: flex; gap: .7rem; font-size: .95rem; }
+  .fz__checks li::before { content: '✓'; color: var(--red); font-weight: 800; }
+  .fz__note { font-size: .82rem; margin: 0; }
+  .fz .phone { width: min(300px, 78vw); }
+  @media (max-width: 1100px) {
+    .fz { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .fz__list { grid-column: 1 / -1; }
+  }
+  @media (max-width: 760px) {
+    .fz { grid-template-columns: minmax(0, 1fr); justify-items: stretch; }
+    .fz__list { display: flex; overflow-x: auto; gap: .5rem; border: 0; scroll-snap-type: x mandatory; padding-bottom: .4rem; }
+    .fz__list li { flex: none; scroll-snap-align: start; }
+    .fz__btn { grid-template-columns: auto; border: 1px solid var(--line); border-radius: 12px; padding: .7rem .9rem; }
+    .fz__btn small, .fz__btn[aria-selected='true'] small, .fz__pct { display: none; }
+    .fz__btn strong { font-size: .95rem; white-space: nowrap; }
+    .fz__btn[aria-selected='true'] { background: var(--ink); color: var(--plaster); border-color: var(--ink); }
+    .fz__bar { display: none; }
+    .fz .phone { justify-self: center; }
+  }
+</style>
+
+<script>
+  // Click a phase, or let it advance every 5 s while the section is on screen (stops at the first click).
+  const root = document.querySelector<HTMLElement>('[data-fz]');
+  if (root) {
+    const btns = [...root.querySelectorAll<HTMLButtonElement>('[data-fz-btn]')];
+    const panes = [...root.querySelectorAll<HTMLElement>('[data-fz-pane]')];
+    const checks = [...root.querySelectorAll<HTMLElement>('[data-fz-check]')];
+    const pct = root.querySelector<HTMLElement>('[data-fz-pct]');
+    const prog = root.querySelector<HTMLElement>('[data-fz-prog]');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let cur = 0, timer = 0, auto = !reduce, visible = false;
+    const show = (i: number) => {
+      cur = i;
+      btns.forEach((b, k) => b.setAttribute('aria-selected', String(k === i)));
+      panes.forEach((p, k) => (p.hidden = k !== i));
+      checks.forEach((c, k) => (c.hidden = k !== i));
+      const v = `${Math.round(((i + 1) / btns.length) * 100)}%`;
+      if (pct) pct.textContent = v;
+      prog?.style.setProperty('--p', v);
+      // Mobile: the phase tabs are a horizontal strip; keep the selected one in view without moving the page.
+      const list = root.querySelector<HTMLElement>('.fz__list');
+      const li = btns[i].parentElement as HTMLElement;
+      if (list && list.scrollWidth > list.clientWidth) list.scrollLeft += li.getBoundingClientRect().left - list.getBoundingClientRect().left - 16;
+    };
+    const tick = () => { clearTimeout(timer); if (auto && visible) timer = window.setTimeout(() => { show((cur + 1) % btns.length); tick(); }, 5000); };
+    btns.forEach((b, i) => b.addEventListener('click', () => { auto = false; root.classList.add('is-paused'); clearTimeout(timer); show(i); }));
+    if (reduce) root.classList.add('is-paused');
+    new IntersectionObserver((e) => { visible = e[0].isIntersecting; root.classList.toggle('is-paused', !auto || !visible); tick(); }, { threshold: 0.4 }).observe(root);
+  }
+</script>
