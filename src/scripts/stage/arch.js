@@ -1,7 +1,7 @@
 // Structure, floor build-up, walls, windows and furniture of the model flat. y = 0 is the top of the bare slab.
 import { MeshPhysicalMaterial, SphereGeometry } from 'three';
 import { box, canvasTex, CX, CZ, edges, merge, rnd, uvPlan } from './kit.js';
-import { FF, FLOOR, H, ROOMS, SHOWER, STACK, KSTACK, WALLS, OUT } from './plan.js';
+import { COUNTER, FF, FLOOR, H, KSTACK, OUT, ROOMS, SHAFT, SHOWER, SLIDE, WALLS } from './plan.js';
 
 const RED = 0xe2343b, PLASTER = 0xe9e3d8;
 const wood = () => canvasTex(1024, 1024, (x, w, h) => {
@@ -27,8 +27,9 @@ const hatched = (m) => {
   }; return m;
 };
 
-// Floor layers are cut back in the south-west corner, each a bit more than the one below: the build-up reads in section.
-const CORNER = { slab: 2.7, light: 2.1, mat: 1.55, screed: 1.0, finish: 0.5 };
+// Floor layers are cut back in the south-west corner, each one more than the layer it rests on: the build-up reads like a
+// trial pit. The wood that closes the corner is its own layer (angolo), shown when the floor is finished.
+const CORNER = { slab: 0.75, light: 1.25, mat: 1.7, screed: 2.25, finish: 2.8 };
 const cutSlab = (k, h, y, inset = 0.3) => { // rectangle minus the corner square of side k (inner face of the walls)
   const x0 = inset, x1 = OUT.w - inset, z0 = inset, z1 = OUT.d - inset, cx = x0 + k, cz = z1 - k; return [box(x0, z0, x1 - x0, cz - z0, h, y), box(cx, cz, x1 - cx, z1 - cz, h, y)];
 };
@@ -55,15 +56,20 @@ export function buildArch(L) {
   L.layer('tappeto', 0); add('tappeto', merge(cutSlab(CORNER.mat, FLOOR.mat, FLOOR.light)), mat('tappeto', 'm', { color: 0x3a6ea8, roughness: 0.8 }));
   const y1 = FLOOR.light + FLOOR.mat;
   L.layer('massetto', 0); add('massetto', merge(cutSlab(CORNER.screed, FLOOR.screed, y1).map((g) => uvPlan(g, 3))), mat('massetto', 'm', { map: grain('#a29d94', 7000, '60,56,50', 1.2), roughness: 1 }));
+  // steel mesh inside the screed, left bare for 30 cm at the cut
+  const rods = [], c1 = CORNER.screed, c0 = c1 - 0.3, X0 = 0.3, Z1 = OUT.d - 0.3, rod = (x, z, w, d) => rods.push(box(x, z, w, d, 0.006, y1 + 0.022));
+  for (let q = 0.05; q < c1; q += 0.1) { rod(X0 + q, Z1 - c1 - 0.02, 0.006, c1 - c0 + 0.02); rod(X0 + c0, Z1 - q, c1 - c0 + 0.02, 0.006); } for (let q = c0 + 0.03; q < c1; q += 0.1) { rod(X0 + 0.02, Z1 - q, q, 0.006); rod(X0 + q, Z1 - q, 0.006, q - 0.02); }
+  add('massetto', merge(rods), mat('massetto', 'r', { color: 0x6d7278, roughness: 0.45, metalness: 0.7 }), { cast: false });
   // perimeter strip that turns up along the walls
   const strip = mat('tappeto', 'f', { color: 0x5f95d0, roughness: 0.8 }), sh = FLOOR.screed + 0.05;
   add('tappeto', merge([box(0.3, 0.3, 9.4, 0.012, sh, y1), box(0.3, 0.3, 0.012, 7.45 - CORNER.mat, sh, y1), box(9.688, 0.3, 0.012, 7.45, sh, y1), box(0.3 + CORNER.mat, 7.738, 9.4 - CORNER.mat, 0.012, sh, y1)]), strip, { cast: false });
   // liquid waterproofing under the bathroom tiles, up the walls and higher in the shower
   L.layer('guaina', 0); const yg = y1 + FLOOR.screed, gm = mat('guaina', 'm', { color: 0x2fae7a, roughness: 0.45, side: 2 }); const b = ROOMS.find((r) => r.id === 'bagno');
-  add('guaina', merge([box(b.x0, b.z0, b.x1 - b.x0, b.z1 - b.z0, 0.003, yg), box(b.x0, b.z0, 0.004, SHOWER.z0 - b.z0, 0.12, yg), box(b.x1 - 0.004, b.z0, 0.004, b.z1 - b.z0, 0.12, yg), box(b.x0, SHOWER.z0, 0.004, 0.75, 2, yg), box(b.x0, b.z1 - 0.004, 1.2, 0.004, 1.15, yg), box(5.35, b.z1 - 0.004, 0.5, 0.004, 0.12, yg)]), gm, { cast: false });
+  add('guaina', merge([box(b.x0, b.z0, COUNTER.x0 - b.x0, b.z1 - b.z0, 0.003, yg), box(b.x0, b.z0, 0.004, SHOWER.z0 - b.z0, 0.12, yg), box(COUNTER.x0 - 0.004, b.z0, 0.004, SHAFT.z0 - b.z0, 0.12, yg), box(b.x0, SHOWER.z0, 0.004, 0.75, 2, yg), box(b.x0, b.z1 - 0.004, 1.2, 0.004, 1.15, yg), box(SHAFT.x0 - 0.004, SHAFT.z0, 0.004, SHAFT.z1 - SHAFT.z0, 0.12, yg)]), gm, { cast: false });
   L.layer('pavimento', 0); const yf = yg + 0.003, ft = FLOOR.finish - 0.003, wm = mat('pavimento', 'w', { map: wood(), roughness: 0.55 }), tm = mat('pavimento', 't', { map: tiles(), roughness: 0.35 });
-  const [fa, fb] = cutSlab(CORNER.finish, ft, yf); // wood everywhere but the bathroom
-  add('pavimento', merge([box(0.3, 0.3, 9.4, 4.85, ft, yf), box(0.3, 5.15, 3.8, 7.75 - CORNER.finish - 5.15, ft, yf), box(0.3 + CORNER.finish, 7.75 - CORNER.finish, 3.8 - CORNER.finish, CORNER.finish, ft, yf), box(5.9, 5.15, 3.8, 2.6, ft, yf)].map((g) => uvPlan(g, 4))), wm, { cast: false }); fa.dispose(); fb.dispose();
+  const e = CORNER.finish; // wood everywhere but the bathroom
+  add('pavimento', merge([box(0.3, 0.3, 9.4, 7.45 - e, ft, yf), box(0.3 + e, 7.75 - e, 9.4 - e, 5.15 - 7.75 + e, ft, yf), box(0.3 + e, 5.15, 3.8 - e, 2.6, ft, yf), box(5.9, 5.15, 3.8, 2.6, ft, yf)].map((g) => uvPlan(g, 4))), wm, { cast: false });
+  L.layer('angolo', 0); add('angolo', uvPlan(box(0.3, 7.75 - e, e, e, ft, yf), 4), mat('angolo', 'w', { map: wm.map, roughness: 0.55 }), { cast: false });
   add('pavimento', uvPlan(box(4.15, 5.15, 1.7, 2.6, ft, yf), 2), tm, { cast: false });
 
   /* ---------- walls, cut at 1.50 m above the finished floor ---------- */
@@ -83,7 +89,7 @@ export function buildArch(L) {
         if (sill) add('infissi', B(p - 0.03, q + 0.03, 0.03, y0 - 0.03, w.ext && w.c0 < 1 ? w.c0 - 0.03 : mid, w.ext && w.c0 < 1 ? mid : w.c1 + 0.03), mat('infissi', 's', { color: 0xbdb7ac, roughness: 0.7 }));
       } else if (type === 'door' || type === 'entry') {
         const r = q - p, s = type === 'entry' ? -1 : w.c0 > 5 ? 1 : -1, g = X ? null : box(mid + (s > 0 ? 0 : -r * 0.97), p + 0.02, r * 0.97, 0.045, top - FF - 0.01, FF + 0.01); if (type === 'entry') add('infissi', B(p, q, top - FF, FF, mid - 0.03, mid + 0.03), entry); else if (g) add('infissi', g, oak);
-      } else if (type === 'slide') add('infissi', B(q - 0.3, q + 0.36, top - FF - 0.01, FF + 0.01, mid - 0.018, mid + 0.018), oak);
+      } else if (type === 'slide') add('infissi', B(q - 0.02, q + SLIDE - 0.02, top - FF - 0.01, FF + 0.01, w.c0 - 0.055, w.c0 - 0.015), oak); // slides on the hall side, shown open
     });
     solid(cur, w.b); const m1 = add('muri', merge(body), plaster); wallMeshes.push([m1, add('muri', merge(caps), cap, { cast: false })]);
   });
@@ -97,11 +103,11 @@ export function buildArch(L) {
   put([box(5.95, 0.32, 1.68, 0.58, 0.78, 0.1, 0.01), box(7.96, 0.32, 0.84, 0.58, 0.78, 0.1, 0.01)], white); put([box(7.64, 0.32, 0.31, 0.58, 0.78, 0.1, 0.01), box(5.95, 0.36, 2.85, 0.5, 0.1, 0), box(8.82, 0.32, 0.6, 0.64, 1.38, 0.02, 0.02)], dark);
   put([box(5.93, 0.31, 2.89, 0.62, 0.04, 0.88, 0.008)], stone); put([box(8.05, 0.4, 0.56, 0.46, 0.008, 0.92)], dark); put([box(6.8, 0.42, 0.6, 0.4, 0.012, 0.915, 0.01), box(7.08, 0.36, 0.03, 0.03, 0.28, 0.92), box(7.08, 0.36, 0.03, 0.2, 0.025, 1.18)], steel);
   put([box(6.35, 1.95, 1.8, 0.8, 0.86, 0.03, 0.02)], dark); put([box(6.3, 1.9, 1.9, 0.9, 0.04, 0.89, 0.008)], stone);
-  put([box(SHOWER.x0, SHOWER.z0, 1.2, 0.75, 0.03, 0, 0.01)], white); put([box(4.68, 7.62, 0.12, 0.07, 0.006, 0.03)], steel);
-  const pan = (z) => [box(5.3, z - 0.18, 0.55, 0.36, 0.26, 0.13, 0.12)]; put([...pan(6.95), ...pan(6.35), box(4.16, 5.78, 0.46, 0.84, 0.1, 0.78, 0.03), box(5.25, 5.22, 0.6, 0.6, 0.85, 0.01, 0.03)], white); put([box(4.16, 5.75, 0.46, 0.9, 0.4, 0.36, 0.02)], oakS); put([box(5.35, 5.28, 0.02, 0.4, 0.4, 0.25)], dark);
-  put([box(4.16, 6.17, 0.14, 0.04, 0.03, 1.0), box(4.16, 7.3, 0.05, 0.24, 0.04, 1.08)], steel);
+  put([box(SHOWER.x0, SHOWER.z0, 1.2, 0.75, 0.03, 0, 0.01)], white); put([box(4.68, 7.515, 0.12, 0.07, 0.006, 0.03)], steel);
+  const pan = (z) => [box(5.17, z - 0.18, 0.52, 0.36, 0.26, 0.13, 0.12)]; put([...pan(6.62), ...pan(6.05), box(4.16, 5.87, 0.42, 0.76, 0.1, 0.78, 0.03), box(5.09, 5.22, 0.6, 0.6, 0.85, 0.01, 0.03)], white); put([box(4.16, 5.85, 0.42, 0.8, 0.4, 0.36, 0.02)], oakS); put([box(5.075, 5.32, 0.02, 0.4, 0.4, 0.25)], dark);
+  put([box(4.16, 6.23, 0.14, 0.04, 0.03, 1.0), box(4.16, 7.255, 0.05, 0.24, 0.04, 1.08)], steel);
   add('sanitari', box(SHOWER.x1 - 0.008, SHOWER.z0, 0.008, 0.75, 1.42, 0.03), mat('sanitari', 'g', { color: 0xbfe0ee, roughness: 0.05, transparent: true, opacity: 0.22, depthWrite: false }, MeshPhysicalMaterial), { cast: false, receive: false });
-  put([box(STACK[0] - 0.2, STACK[1] - 0.2, 0.4, 0.4, H.cut - 0.002, 0), box(KSTACK[0] - 0.15, KSTACK[1] - 0.15, 0.3, 0.3, H.cut - 0.002, 0)], S('c', { color: PLASTER, roughness: 0.92 }));
+  put([box(SHAFT.x0, SHAFT.z0, SHAFT.x1 - SHAFT.x0, SHAFT.z1 - SHAFT.z0, H.cut - 0.002, 0), box(COUNTER.x0, COUNTER.z0, COUNTER.x1 - COUNTER.x0, COUNTER.z1 - COUNTER.z0, COUNTER.h, 0), box(KSTACK[0] - 0.15, KSTACK[1] - 0.15, 0.3, 0.3, H.cut - 0.002, 0)], S('c', { color: PLASTER, roughness: 0.92 }));
 
   /* ---------- furniture ---------- */
   L.layer('arredi', FF); const F = (n, p) => mat('arredi', n, p), fw = F('w', { color: 0xf2eee6, roughness: 0.6 }), fd = F('d', { color: 0x2a2a2d, roughness: 0.5 }), fo = F('o', { color: 0xa98058, roughness: 0.55 }), cloth = F('c', { color: 0xc9c1b4, roughness: 1 }), fr = F('r', { color: RED, roughness: 0.8 }), rug = F('g', { color: 0x8f877b, roughness: 1 });

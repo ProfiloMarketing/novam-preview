@@ -10,9 +10,9 @@ import { buildSystems } from './systems.js';
 import { buildNode, NODE_PARTS, setNode } from './node.js';
 import { createSheet, SHEET } from './sheet.js';
 
-const HOUSE = { muri: 1, infissi: 1, pavimento: 1, sanitari: 1, arredi: 1 };
+const HOUSE = { muri: 1, infissi: 1, pavimento: 1, angolo: 1, sanitari: 1, arredi: 1 };
 // Heights of the layers when the model is open (m), real building order from the slab up.
-const OPEN = { solaio: -3.4, idrico: -1.7, sottofondo: -0.1, tappeto: 0.9, massetto: 1.8, guaina: 2.7, pavimento: 3.9, sanitari: 3.9, arredi: 3.9, muri: 6.5, infissi: 6.5, elettrico: 9.5, clima: 10.9 };
+const OPEN = { solaio: -3.4, idrico: -1.7, sottofondo: -0.1, tappeto: 0.9, massetto: 1.8, guaina: 2.7, pavimento: 3.9, angolo: 3.9, sanitari: 3.9, arredi: 3.9, muri: 6.5, infissi: 6.5, elettrico: 9.5, clima: 10.9 };
 const ALL_OPEN = { ...HOUSE, solaio: 1, idrico: 1, sottofondo: 1, tappeto: 1, massetto: 1, guaina: 1, elettrico: 1, clima: 1 };
 const nodes = Object.fromEntries(Object.keys(NODE_PARTS).map((k) => [`n-${k}`, 1]));
 const st = (o) => ({ a: HOUSE, y: {}, az: -0.72, el: 0.74, d: 29, t: [5, 0.4, 4], lamp: 1, sx: 0.23, sy: 0.02, sheet: 0, dusk: 1, node: 0, ...o });
@@ -23,7 +23,7 @@ const STATES = [
   st({ a: { idrico: 1, solaio: 0.3, fili: 1, sanitari: 0.2 }, az: -0.5, el: 0.62, d: 16.2, t: [5.75, 0.85, 4.45], lamp: 0, sx: 0.07 }),
   st({ a: { elettrico: 1, solaio: 0.2, fili: 1, sanitari: 0.12, arredi: 0.08, zone: 1 }, az: -0.8, el: 0.58, d: 21.5, t: [5, 1, 4.1], lamp: 0, sx: 0.065 }),
   st({ a: { solaio: 1, sottofondo: 1, tappeto: 1, massetto: 1, guaina: 1, pavimento: 1 }, y: { sottofondo: 0.3, tappeto: 0.62, massetto: 0.94, guaina: 1.26, pavimento: 1.62 }, az: -0.62, el: 0.4, d: 14.5, t: [2.7, 0.62, 6.3], lamp: 0, sx: 0.07 }),
-  st({ a: { clima: 1, fili: 1, sanitari: 0.12 }, az: -0.27, el: 0.5, d: 13.8, t: [5.45, 1.85, 5.9], lamp: 0, sx: 0.025 }),
+  st({ a: { clima: 1, fili: 1, sanitari: 0.12 }, az: -0.27, el: 0.5, d: 13.8, t: [5.45, 1.85, 5.6], lamp: 0, sx: 0.025 }),
   st({ a: { ...nodes, fili: 0.55, solaio: 0.12 }, az: -0.98, el: 0.2, d: 11.2, t: [2.2, 1.72, 9.15], lamp: 0, sx: 0.055, node: 1 }),
   st({ az: -0.98, el: 0.66, d: 28, lamp: 1.15, sx: 0.22, sheet: 0.5 }),
 ];
@@ -54,7 +54,7 @@ export function createStage(canvas, { reduced = false, onReady } = {}) {
     const i = clamp(Math.floor(prog), 0, STATES.length - 2), t = smooth(clamp((prog - i - 0.16) / 0.68)), a = STATES[i], b = STATES[i + 1], mix = (k) => lerp(a[k], b[k], t);
     names.forEach((n) => {
       const G = L.map[n], y = G.y + lerp(a.y[n] || 0, b.y[n] || 0, t); if (Math.abs(G.group.position.y - y) > 0.0004) { G.group.position.y = y; dirty = true; }
-      let o = lerp(a.a[n] || 0, b.a[n] || 0, t); if (n === 'pavimento') o *= intro.floor; if (L.alpha(n, o)) dirty = true;
+      let o = lerp(a.a[n] || 0, b.a[n] || 0, t); if (n === 'pavimento' || n === 'angolo') o *= intro.floor; if (L.alpha(n, o)) dirty = true;
     });
     setNode(L, mix('node')); if (a.node !== b.node) dirty = true;
     // the drawing: pen, lettering, then paper into dusk while the walls rise; it stays under the finished model

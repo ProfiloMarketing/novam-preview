@@ -11,58 +11,58 @@ const row = (label: string) => groups.flatMap((g) => g.rows).find((r) => r.label
 const m2 = (v: number) => v.toLocaleString('it-IT', { maximumFractionDigits: 0 });
 const cm = (v: number) => (v * 100).toLocaleString('it-IT', { maximumFractionDigits: 1 });
 const systems = [
-  { id: 'idrico', n: '01', t: 'Impianto idraulico', d: 'Acqua calda e fredda partono da un collettore in cassetta ispezionabile: ogni apparecchio ha la sua linea e il suo rubinetto. Gli scarichi vanno in pendenza verso la colonna più vicina, una per il bagno e una per la cucina.', rows: [['Impianto', row('Impianto idraulico')], ['Sanitari e rubinetterie', row('Sanitari e rubinetterie')]], legend: [['Fredda', '#4fb8ff'], ['Calda', '#ff5a4a'], ['Scarico', '#b9b3a6'], ['Ventilazione', '#7e8a78']], q: '[DA CONFERMARE: collettore e prova di tenuta]' },
-  { id: 'elettrico', n: '02', t: 'Impianto elettrico', d: `Per questa pianta il Livello 1 della norma CEI 64-8 chiede almeno 3 circuiti e ${N_MIN} punti presa. Nel modello i circuiti sono ${CIRCUITS.length} e le prese ${N_SOCKETS}. In bagno stanno fuori dalle zone 1 e 2 della doccia.`, rows: [['Impianto', row('Impianto elettrico')], ['Tapparelle motorizzate', row('Tapparelle motorizzate')], ['Antifurto', row('Antifurto')]], legend: CIRCUITS.map((c) => [c.name, c.color]), q: '' },
+  { id: 'idrico', n: '01', t: 'Impianto idraulico', d: 'In bagno ogni apparecchio ha la sua linea e il suo rubinetto, da un collettore in cassetta ispezionabile. WC, cassetta e scarichi stanno in una controparete: il muro dietro resta intero. Riscaldamento e gas qui non sono disegnati.', rows: [['Impianto', row('Impianto idraulico')], ['Sanitari e rubinetterie', row('Sanitari e rubinetterie')]], legend: [['Fredda', '#4fb8ff'], ['Calda', '#ff5a4a'], ['Scarico', '#b9b3a6'], ['Ventilazione', '#7e8a78']], q: '[DA CONFERMARE: collettore, controparete e riscaldamento nei pacchetti]' },
+  { id: 'elettrico', n: '02', t: 'Impianto elettrico', d: `Per questa pianta il Livello 1 della norma CEI 64-8 chiede almeno 3 circuiti e ${N_MIN} punti presa. Nel modello i circuiti sono ${CIRCUITS.length} e le prese ${N_SOCKETS}, in bagno fuori dalle zone 1 e 2 della doccia. Servono anche prese TV, prese dati e una luce di emergenza, qui non disegnate.`, rows: [['Impianto', row('Impianto elettrico')], ['Tapparelle motorizzate', row('Tapparelle motorizzate')], ['Antifurto', row('Antifurto')]], legend: CIRCUITS.map((c) => [c.name, c.color]), q: '' },
   { id: 'massetto', n: '03', t: 'Massetti e impermeabilizzazione', d: 'Il sottofondo alleggerito copre gli impianti, il tappetino stacca il massetto dal solaio e dai muri. In bagno, sotto le piastrelle, va lo strato impermeabile, che risale sulle pareti della doccia.', rows: [['Rifacimento massetti', row('Rifacimento massetti')], ['Posa delle piastrelle', row('Opere da piastrellista')]], legend: [['Strato impermeabile', '#2fae7a'], ['Tappetino e fascia', '#3a6ea8']], q: '[DA CONFERMARE: stratigrafia usata da Novam]' },
-  { id: 'clima', n: '04', t: 'Climatizzazione', d: 'Nel Royal la macchina sta nel controsoffitto di bagno e disimpegno, i locali che per legge possono scendere a 2,40 m. Da lì escono canali corti, uno per bocchetta, e le stanze restano a 2,70.', rows: [['Climatizzazione', row('Climatizzazione')], ['Controsoffitti', row('Controsoffitti')]], legend: [['Condensa', '#7fd4ff'], ['Gas', '#e08a4a']], q: '' },
-  { id: 'infissi', n: '05', t: 'Infissi e porte', d: 'Il punto debole di una finestra è il giunto con il muro. La norma UNI 11673-1 lo divide in tre piani, ognuno con un compito. Novam usa il sistema di posa PosaClima, che segue la stessa norma.', rows: [['Infissi esterni', row('Infissi esterni')], ['Porte interne', row('Porte interne')], ['Portoncino blindato', row('Portoncino blindato')]], legend: [['Interno: vapore', '#37b778'], ['Intermedio: isolamento', '#f2c230'], ['Esterno: acqua e vento', '#3a8ee6']], q: '' },
+  { id: 'clima', n: '04', t: 'Climatizzazione', d: 'Qui la macchina sta nel controsoffitto del disimpegno, un locale che per legge può scendere a 2,40 m. I canali sono corti e le stanze restano a 2,70. La griglia di ripresa è anche il punto da cui si fa la manutenzione.', rows: [['Climatizzazione', row('Climatizzazione')], ['Controsoffitti', row('Controsoffitti')]], legend: [['Condensa', '#7fd4ff'], ['Gas refrigerante', '#e08a4a']], q: '[DA CONFERMARE: posizione della macchina canalizzata nel Royal]' },
+  { id: 'infissi', n: '05', t: 'Infissi e porte', d: 'Il punto debole di una finestra è il giunto con il muro. La norma UNI 11673-1 chiede tre piani di tenuta, sia tra muro e controtelaio sia tra controtelaio e finestra.', rows: [['Infissi esterni', row('Infissi esterni')], ['Porte interne', row('Porte interne')], ['Portoncino blindato', row('Portoncino blindato')]], legend: [['Interno: vapore', '#37b778'], ['Intermedio: isolamento', '#f2c230'], ['Esterno: acqua e vento', '#3a8ee6']], q: 'Novam posa gli infissi con il sistema PosaClima [SOLO SE CONFERMATO].' },
 ];
 // Callouts on the 3D: step, layer, point in plan metres [x, height, z], name, technical note.
 type Call = [number, string, [number, number, number], string, string];
 const calls: Call[] = [
-  [1, 'clima', [5.65, 2.72, 5.7], 'Climatizzazione', 'Macchina e canali nel controsoffitto a 2,40 m'],
+  [1, 'clima', [5.55, 2.72, 4.9], 'Climatizzazione', 'Macchina e canali nel controsoffitto a 2,40 m'],
   [1, 'elettrico', [9.72, 1.6, 2.15], 'Impianto elettrico', `${CIRCUITS.length} circuiti, ${N_SOCKETS} prese, ${N_LIGHTS} punti luce`],
   [1, 'muri', [6.4, 0.75, 8.05], 'Muri', 'Esterni 30 cm, divisori 10 cm, sezione a 1,50 m'],
-  [1, 'infissi', [7.85, 1.2, 8], 'Infissi', 'Luce e aria pari ad almeno 1/8 del pavimento'],
-  [2, 'pavimento', [7.4, 0.15, 7.7], 'Pavimento', `Legno o piastrelle, ${cm(FLOOR.finish)} cm con la colla`],
-  [2, 'guaina', [5.85, 0.16, 7.7], 'Impermeabilizzazione', 'Solo bagno, con risvolto sulle pareti'],
-  [2, 'massetto', [7.4, 0.11, 7.7], 'Massetto', `${cm(FLOOR.screed)} cm, staccato dai muri`],
-  [2, 'tappeto', [7.4, 0.08, 7.7], 'Tappetino acustico', 'Contro il rumore di passi'],
-  [2, 'sottofondo', [7.4, 0.04, 7.7], 'Sottofondo alleggerito', `${cm(FLOOR.light)} cm, copre tubi e canaline`],
-  [2, 'idrico', [5.65, 0.9, 7.55], 'Impianto idraulico', 'Appoggiato al solaio, prima del sottofondo'],
+  [1, 'infissi', [7.9, 1.2, 8], 'Infissi', 'Parte apribile pari ad almeno 1/8 del pavimento'],
+  [2, 'pavimento', [7.4, 0.18, 7.7], 'Pavimento', `Legno o piastrelle, ${cm(FLOOR.finish)} cm con la colla`],
+  [2, 'guaina', [5.69, 0.2, 7.4], 'Impermeabilizzazione', 'Solo bagno, con risvolto sulle pareti'],
+  [2, 'massetto', [7.4, 0.14, 7.7], 'Massetto', `${cm(FLOOR.screed)} cm con rete, staccato dai muri`],
+  [2, 'tappeto', [7.4, 0.105, 7.7], 'Tappetino acustico', 'Contro il rumore di passi'],
+  [2, 'sottofondo', [7.4, 0.05, 7.7], 'Sottofondo alleggerito', `${cm(FLOOR.light)} cm, copre tubi e canaline`],
+  [2, 'idrico', [5.77, 0.9, 7.67], 'Impianto idraulico', 'Le linee corrono sul solaio, prima del sottofondo'],
   [2, 'solaio', [7.4, -0.12, 8], 'Solaio', 'Travetti e pignatte, 20 + 4 cm'],
-  [3, 'idrico', [6.38, 1.95, 0.5], 'Caldaia', 'Fumi al tetto, alimenta l’acqua calda'],
+  [3, 'idrico', [6.38, 1.95, 0.5], 'Caldaia', 'Fumi al tetto, acqua calda a bagno e cucina'],
   [3, 'idrico', [9.55, 1.7, 0.45], 'Colonna cucina', 'Lo scarico del lavello non attraversa la casa'],
-  [3, 'idrico', [4.65, 0.65, 5.15], 'Collettore', 'Cassetta 40 × 25 cm, una linea Ø 16 isolata per apparecchio'],
-  [3, 'idrico', [5.89, 1.15, 6.95], 'Cassetta WC', 'Attacco a 100 cm'],
-  [3, 'idrico', [5.65, 2.2, 7.55], 'Colonna bagno', 'Ø 110, con ventilazione Ø 75 accanto'],
-  [3, 'idrico', [4.2, 1.26, 7.45], 'Miscelatore doccia', 'Attacco a 110 cm'],
-  [3, 'idrico', [5.72, 0.05, 6.7], 'Scarichi', 'WC Ø 110, bidet e doccia Ø 50, lavabo Ø 40'],
-  [4, 'elettrico', [5, 2.76, 3.3], 'Punti luce', 'Linea separata dalle prese'],
+  [3, 'idrico', [5.7, 1.24, 5.53], 'Collettore', 'Cassetta 27 × 19 × 8 cm, una linea Ø 16 isolata per apparecchio'],
+  [3, 'idrico', [5.74, 0.95, 6.75], 'Cassetta WC', 'A incasso, dentro la controparete da 16 cm'],
+  [3, 'idrico', [5.77, 2.25, 7.67], 'Colonna bagno', 'Ø 110, con ventilazione Ø 75 accanto'],
+  [3, 'idrico', [4.2, 1.28, 7.45], 'Miscelatore doccia', 'Calda e fredda dirette dal collettore'],
+  [3, 'idrico', [5.72, 0.4, 7.05], 'Scarichi', 'WC Ø 110, bidet e doccia Ø 50, lavabo Ø 40'],
+  [4, 'elettrico', [5, 2.895, 3.3], 'Punti luce', 'Linea separata dalle prese'],
   [4, 'elettrico', [9.68, 1.75, 2.15], 'Quadro', 'Generale e 2 differenziali: un guasto non spegne tutta la casa'],
-  [4, 'elettrico', [8.6, 1.25, 0.3], 'Prese del piano cucina', 'A 110 cm, su linea dedicata'],
-  [4, 'elettrico', [5.95, 0.45, 5.15], 'Presa accanto alla porta', 'Una per stanza, a 30 cm'],
+  [4, 'elettrico', [8.6, 1.28, 0.3], 'Prese del piano cucina', 'Sopra il piano, su linea dedicata'],
+  [4, 'elettrico', [5.95, 0.48, 5.15], 'Presa accanto alla porta', 'Una per ogni stanza'],
   [4, 'zone', [5.35, 2.2, 7], 'Zona 1', 'Sopra la doccia, fino a 2,25 m'],
   [4, 'zone', [5.85, 1.2, 6.5], 'Zona 2', 'Altri 60 cm: nessuna presa'],
-  [5, 'pavimento', [2.4, 0.15, 7.75], 'Pavimento', `${cm(FLOOR.finish)} cm con la colla`],
+  [5, 'pavimento', [3.7, 0.18, 7.3], 'Pavimento', `Legno incollato, ${cm(FLOOR.finish)} cm con la colla`],
   [5, 'guaina', [4.15, 1.2, 7.4], 'Impermeabilizzazione', 'Risale sulle pareti della doccia'],
-  [5, 'massetto', [2.6, 0.11, 7.75], 'Massetto galleggiante', `${cm(FLOOR.screed)} cm (minimo 4), con fascia sui bordi`],
-  [5, 'tappeto', [2.9, 0.085, 7.75], 'Tappetino acustico', `${cm(FLOOR.mat)} cm, risale lungo i muri`],
-  [5, 'sottofondo', [3.1, 0.04, 7.75], 'Sottofondo alleggerito', `${cm(FLOOR.light)} cm: qui dentro passano gli impianti`],
-  [5, 'solaio', [2.2, -0.05, 6.9], 'Pignatte', 'Blocchi in laterizio, 20 cm'],
-  [5, 'solaio', [3.4, -0.02, 7.95], 'Soletta', '4 cm di calcestruzzo'],
-  [6, 'clima', [5.65, 2.75, 5.7], 'Macchina canalizzata', 'Alta 24,5 cm, nel controsoffitto del bagno'],
-  [6, 'clima', [5.65, 2.7, 3.9], 'Mandata', 'Due bocchette in soggiorno, una per camera'],
-  [6, 'clima', [5.4, 2.55, 4.3], 'Ripresa', 'Griglia con filtro, si apre per la pulizia'],
-  [6, 'clima', [5.6, 2.45, 7.4], 'Condensa', 'Va in colonna, con sifone contro gli odori'],
+  [5, 'massetto', [2.85, 0.168, 7.5], 'Massetto galleggiante', `${cm(FLOOR.screed)} cm con rete: sotto il legno il minimo è 5`],
+  [5, 'tappeto', [2.12, 0.108, 7.5], 'Tappetino acustico', `${cm(FLOOR.mat)} cm, risale lungo i muri`],
+  [5, 'sottofondo', [1.75, 0.1, 7.5], 'Sottofondo alleggerito', `${cm(FLOOR.light)} cm: copre tubi e canaline`],
+  [5, 'solaio', [0.6, -0.04, 7.15], 'Pignatte', 'Blocchi in laterizio, 20 cm'],
+  [5, 'solaio', [1.5, 0, 7.95], 'Soletta', '4 cm di calcestruzzo'],
+  [6, 'clima', [5.55, 2.85, 4.85], 'Macchina canalizzata', 'Alta 24,5 cm, nel controsoffitto del disimpegno'],
+  [6, 'clima', [5.65, 2.75, 3.95], 'Mandata', 'Due bocchette in soggiorno, una per camera'],
+  [6, 'clima', [5.4, 2.56, 4.96], 'Ripresa', 'Dal basso, con griglia: da lì si arriva a filtro e macchina'],
+  [6, 'clima', [5.58, 2.56, 7.5], 'Condensa', 'Va in colonna, con sifone contro gli odori'],
   [6, 'clima', [6.7, 0.75, 8.3], 'Unità esterna', 'Su staffe, collegata con due tubi isolati'],
-  [7, 'n-muro', [2.95, 2.75, 7.75], 'Muro', 'Mattoni forati con isolante in mezzo'],
-  [7, 'n-controtelaio', [2.8, 2.4, 7.9], 'Controtelaio', 'Giunto primario: tra muro e controtelaio'],
-  [7, 'n-interno', [2.78, 2.1, 7.88], 'Piano interno', 'Ferma il vapore ed evita la muffa'],
-  [7, 'n-intermedio', [2.78, 1.85, 7.91], 'Piano intermedio', 'Isola da freddo e rumore'],
-  [7, 'n-esterno', [2.78, 1.6, 7.94], 'Piano esterno', 'Tiene fuori acqua e vento'],
-  [7, 'n-telaio', [2.74, 1.35, 7.9], 'Telaio', 'Giunto secondario: tra controtelaio e telaio'],
-  [7, 'n-vetri', [2.6, 1.2, 7.9], 'Vetrocamera', 'Due lastre con intercapedine'],
+  [7, 'n-muro', [3.15, 2.75, 7.75], 'Muro', 'Mattoni forati con isolante in mezzo'],
+  [7, 'n-controtelaio', [2.95, 2.4, 7.9], 'Controtelaio', 'Divide il giunto in due: primario e secondario'],
+  [7, 'n-interno', [2.97, 2.1, 7.88], 'Piano interno', 'Sui due giunti: ferma il vapore, evita la muffa'],
+  [7, 'n-intermedio', [2.97, 1.85, 7.91], 'Piano intermedio', 'Sui due giunti: isola da freddo e rumore'],
+  [7, 'n-esterno', [2.97, 1.6, 7.94], 'Piano esterno', 'Sui due giunti: tiene fuori acqua e vento'],
+  [7, 'n-telaio', [2.9, 1.35, 7.9], 'Telaio', 'Si monta sul controtelaio, già in quota'],
+  [7, 'n-vetri', [2.78, 1.2, 7.9], 'Vetrocamera', 'Due lastre con intercapedine'],
 ];
 ---
 <div class="stage" data-stage>
@@ -101,8 +101,8 @@ const calls: Call[] = [
     <section class="sp sp--intro" id="impianti" data-panel>
       <div class="wrap"><div class="sp__txt">
         <h2>Esploso tecnico: <em>cosa rifacciamo, strato per strato</em></h2>
-        <p class="lead">{`Un appartamento tipo di circa ${m2(Math.floor(GROSS))} m², disegnato con le regole che si usano in cantiere: misure, diametri e distanze sono quelli della pratica corrente.`}</p>
-        <p class="sp__note">Schema tipo. Le misure della tua casa le fissa il progetto, dopo il rilievo.</p>
+        <p class="lead">{`Un appartamento tipo di circa ${m2(Math.floor(GROSS))} m². Prese, scarichi, massetto e finestre partono da norme e guide di settore. Percorsi e altri spessori sono un esempio.`}</p>
+        <p class="sp__note" set:html={hv('Schema tipo. Le misure della tua casa le fissa il progetto, dopo il rilievo. [DA CONFERMARE: schema da far verificare al tecnico di Novam]')} />
       </div></div>
     </section>
 
@@ -118,7 +118,7 @@ const calls: Call[] = [
         <div class="wrap"><div class="sp__txt sp__card">
           <h3><span class="mono">{s.n}</span>{s.t}</h3>
           <p>{s.d}</p>
-          {s.q && <p class="sp__q" set:html={hv(s.q)} />}
+          {hv(s.q) && <p class="sp__q" set:html={hv(s.q)} />}
           {s.legend.length > 0 && <ul class="sp__leg">{s.legend.map(([t, c]) => <li style={`--c:${c}`}>{t}</li>)}</ul>}
           <div class="sp__tbl">
             <table>
@@ -134,7 +134,7 @@ const calls: Call[] = [
     <section class="sp sp--end" data-panel>
       <div class="wrap"><div class="sp__txt">
         <h2>Poi si chiude, <em>e resta la casa</em></h2>
-        <p class="lead">Tutto quello che hai visto finisce sotto i pavimenti e dentro le pareti. Per questo lo progettiamo prima e lo controlliamo prima di chiuderlo.</p>
+        <p class="lead" set:html={hv('Tutto quello che hai visto finisce sotto i pavimenti e dentro le pareti. Per questo si progetta prima di aprire il cantiere. Prima di chiudere facciamo la prova di tenuta e ti mandiamo le foto delle tracce [SOLO SE CONFERMATO].')} />
         <p><a class="btn btn--light" href={u('/quanto-costa-ristrutturare-casa-torino/#pacchetti')}>Confronta i pacchetti <span class="arr">→</span></a></p>
       </div></div>
     </section>
@@ -188,7 +188,7 @@ const calls: Call[] = [
   .stage.in-systems .stage__nav { opacity: 1; } .stage__nav i { display: block; width: 3px; height: 30px; border-radius: 3px; background: rgba(243,239,232,.22); transition: background .3s; } .stage__nav .is-on i { background: var(--red); }
   @media (max-width: 900px) {
     .stage__poster { object-position: 50% 30%; }
-    .stage__veil::after { background: linear-gradient(0deg, rgba(13,13,14,.98) 0, rgba(13,13,14,.95) 54%, rgba(13,13,14,0) 68%); }
+    .stage__veil::after { background: linear-gradient(0deg, rgba(13,13,14,.98) 0, rgba(13,13,14,.94) 57%, rgba(13,13,14,0) 73%); }
     .stage__veil { background: linear-gradient(0deg, rgba(13,13,14,.97) 0%, rgba(13,13,14,.92) 44%, rgba(13,13,14,0) 64%), linear-gradient(180deg, rgba(13,13,14,.75) 0, rgba(13,13,14,0) 26%); }
     .sp { align-items: flex-end; min-height: 100svh; margin-bottom: 45svh; } .sp--end { margin-bottom: 0; } .sp .wrap { padding-bottom: 5.6rem; }
     .sp__txt { max-width: none; } .sp__card p { font-size: .97rem; line-height: 1.42; margin-bottom: .7rem; } .sp__leg { margin-bottom: .6rem; font-size: .82rem; gap: .2rem 1rem; } .sp__tbl table { font-size: .86rem; } .sp__tbl th, .sp__tbl td { padding: .3rem .6rem .3rem 0; line-height: 1.25; } .sp__tbl tbody th { width: 4.9rem; }

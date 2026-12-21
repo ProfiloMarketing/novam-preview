@@ -50,6 +50,7 @@ export const route = (pts, r = 0.08) => {
   }
   c.add(new LineCurve3(from, v[v.length - 1])); return c;
 };
+export const RUNS = []; // { net, name, r, pts, bend }: read by scripts/check-stage.mjs
 export const tube = (pts, radius, { bend = 0.08, seg = 14, sides = 10, uv = 2.4 } = {}) => {
   const c = route(pts, bend), len = c.getLength(), g = new TubeGeometry(c, Math.max(16, Math.round(len * seg)), radius, sides);
   const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, (u.getX(i) * len) / uv); return g;
