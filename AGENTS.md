@@ -1,6 +1,6 @@
 # Regole per chi lavora su questa anteprima (Claude, Gemini/Antigravity, Codex)
 
-Anteprima del nuovo sito di Novam Ristrutturazioni (Stabile Srl, Torino). Un push su `main` pubblica in circa un minuto su https://dentistici-hub.github.io/novam-preview/ (noindex). Ci lavorano più agenti insieme: queste regole evitano di sovrascriversi a vicenda.
+Anteprima del nuovo sito di Novam Ristrutturazioni (Stabile Srl, Torino). Un push su `main` pubblica in circa un minuto su https://profilomarketing.github.io/novam-preview/ (noindex). Ci lavorano più agenti insieme: queste regole evitano di sovrascriversi a vicenda.
 
 ## Lavorare in due sugli stessi file
 
