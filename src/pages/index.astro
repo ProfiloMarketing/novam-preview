@@ -1,23 +1,21 @@
 ---
 import Base from '../layouts/Base.astro';
 import BeforeAfter from '../components/BeforeAfter.astro';
-import Calculator from '../components/Calculator.astro';
-import Compare from '../components/Compare.astro';
-import WorksMap from '../components/WorksMap.astro';
+import Pic from '../components/Pic.astro';
+import JobCard from '../components/JobCard.astro';
+import Packs from '../components/Packs.astro';
 import Xray from '../components/Xray.astro';
-import Fears from '../components/Fears.astro';
-import Fasi from '../components/Fasi.astro';
+import Videos from '../components/Videos.astro';
 import Faq from '../components/Faq.astro';
-import LeadForm from '../components/LeadForm.astro';
+import Contact from '../components/Contact.astro';
 import { site } from '../data/site';
 import { lavori, pic } from '../data/lavori';
 import { packs } from '../data/prices';
 import { homeFaq } from '../data/faq';
-import { hv } from '../lib/txt';
+import { hv, orLive } from '../lib/txt';
+import { u } from '../lib/url';
+import lino from '../assets/novam/lino.webp';
 
-const hero = pic('novam-ristrutturazioni-corso-ferrucci-01.jpg');
-const saorgio = lavori[0];
-const cards = lavori.filter((l) => l.cover).slice(0, 3);
 const trades = [
   { n: 'Muratore', a: [0.5, 3], b: [0, 3] },
   { n: 'Idraulico', a: [4.5, 2.5], b: [3, 2] },
@@ -26,68 +24,71 @@ const trades = [
   { n: 'Serramentista', a: [10.5, 2], b: [7, 1.5] },
   { n: 'Imbianchino', a: [12, 2], b: [8.5, 2] },
 ];
-const notDo = ['Solo pavimentazione', 'Solo rifacimento del bagno', 'Piccoli lavori di manutenzione', 'Solo fornitura di materiali', 'Solo decorazione'];
+const open = [
+  { k: 'via-guido-reni/bagno-prima', t: 'Via Guido Reni', d: 'Tubazioni di carico e scarico posate, prima di chiudere le tracce.' },
+  { k: 'via-guido-reni/ingresso-prima', t: 'Via Guido Reni', d: 'Tramezzi rimossi e linee a pavimento, prima del massetto.' },
+  { k: 'via-buenos-aires/zona-giorno-prima', t: 'Via Buenos Aires', d: 'Controsoffitto su più livelli, stuccato e non ancora rasato.' },
+];
 ---
-<Base faqs={homeFaq} service={{ name: 'Ristrutturazione completa di appartamenti a Torino', description: site.description, offers: packs.map((p) => ({ name: `Pacchetto ${p.name}`, perM2: p.perM2 })) }}>
-  <!-- HERO -->
-  <section class="hero" data-hero>
-    <div class="wrap">
-      <div class="hero__grid">
-        <div>
-          <p class="kicker">Ristrutturazioni chiavi in mano · Torino</p>
-          <h1 data-split>
-            <span class="ln"><span>Ristrutturazione</span></span>
-            <span class="ln"><span>completa a Torino,</span></span>
-            <span class="ln"><span><em>un solo referente</em></span></span>
-          </h1>
-          <p class="lead hero__lead">Progetto, pratiche, impianti e finiture li gestiamo noi. Prima di aprire il cantiere ricevi il cronoprogramma con le date di ogni fase, e il prezzo al m² lo trovi qui sotto.</p>
-          <div class="hero__ctas">
-            <a class="btn btn--red" href="#prezzi">Calcola budget e detrazione <span class="arr">→</span></a>
-            <a class="btn btn--ghost" href="#contatti">Prenota il sopralluogo</a>
-          </div>
-        </div>
-        <div class="hero__media" data-hero-media>
-          {hero && <div class="photo" data-hero-photo><img src={hero} alt="Appartamento in corso Ferrucci a Torino, ristrutturato da Novam" fetchpriority="high" decoding="async" width="1600" height="1067" /></div>}
-          <svg class="plan" data-plan viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <rect class="pbg" width="400" height="500" fill="#fbf9f5" />
-            <g>
-              <path class="w" d="M40 40 H360 V460 H40 Z" />
-              <path class="w" d="M40 220 H190 M230 220 H360 M200 40 V150 M200 190 V220 M270 220 V330 M270 370 V460 M40 330 H140 M180 330 H270" />
-              <path class="t" d="M190 220 A40 40 0 0 1 230 220 M200 150 A40 40 0 0 0 200 190 M140 330 A40 40 0 0 1 180 330 M270 330 A40 40 0 0 0 270 370" />
-              <path class="t" d="M80 40 V34 H160 V40 M250 40 V34 H330 V40 M360 260 H366 V320 H360 M40 380 H34 V440 H40" />
-              <path class="t" d="M290 400 h50 v40 h-50 z M300 240 h40 v60 h-40 z M60 60 h70 v30 h-70 z" />
-              <path class="dim" d="M40 480 H360 M40 474 V486 M360 474 V486" />
-            </g>
-            <text x="90" y="140">Soggiorno</text><text x="250" y="130">Cucina</text><text x="70" y="280">Camera</text><text x="290" y="290">Bagno</text><text x="80" y="400">Camera</text><text x="190" y="270">Ingresso</text>
-            <text class="r" x="168" y="496">Progetto Novam</text>
-          </svg>
-          <span class="hero__tag">Dal progetto alla casa</span>
+<Base darkTop faqs={homeFaq} service={{ name: 'Ristrutturazione completa di appartamenti a Torino', description: site.description, offers: packs.map((p) => ({ name: `Pacchetto ${p.name}`, perM2: p.perM2 })) }}>
+  <section class="hero hero--full" data-hero>
+    <div class="hero__bg" data-hero-photo><Pic src={pic('corso-ferrucci/soggiorno-dopo')} alt="Zona giorno di un appartamento in corso Ferrucci a Torino, ristrutturato da Novam" eager /></div>
+    <svg class="plan" data-plan viewBox="0 0 400 500" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">
+      <g>
+        <path class="w" d="M40 40 H360 V460 H40 Z" />
+        <path class="w" d="M40 220 H190 M230 220 H360 M200 40 V150 M200 190 V220 M270 220 V330 M270 370 V460 M40 330 H140 M180 330 H270" />
+        <path class="t" d="M190 220 A40 40 0 0 1 230 220 M200 150 A40 40 0 0 0 200 190 M140 330 A40 40 0 0 1 180 330 M270 330 A40 40 0 0 0 270 370" />
+        <path class="t" d="M80 40 V34 H160 V40 M250 40 V34 H330 V40 M360 260 H366 V320 H360 M40 380 H34 V440 H40" />
+        <path class="dim" d="M40 480 H360 M40 474 V486 M360 474 V486" />
+      </g>
+    </svg>
+    <div class="wrap hero__in">
+      <div>
+        <p class="kicker">Progettazione e direzione cantiere · Torino</p>
+        <h1 data-split>
+          <span class="ln"><span>Ristrutturazione</span></span>
+          <span class="ln"><span>completa a Torino,</span></span>
+          <span class="ln"><span><em>con la data scritta</em></span></span>
+        </h1>
+        <p class="lead hero__lead">Studio tecnico, pratiche, impianti e squadre sotto un’unica direzione. Prima di aprire il cantiere hai il progetto, il prezzo voce per voce e le date di ogni fase.</p>
+        <div class="hero__ctas">
+          <a class="btn btn--red" href="#contatti">Prenota il sopralluogo tecnico <span class="arr">→</span></a>
+          <a class="btn btn--ghost" href={u('/cantieri/')}>Guarda i cantieri</a>
         </div>
       </div>
-      <div class="proof">
-        <span><b>{site.rating.value}</b><span class="star">★</span> su Google, {site.rating.count} recensioni</span>
-        <span><b>da 550</b>€/m², prezzi pubblici</span>
-        <span><b>4</b>pacchetti chiavi in mano</span>
-        <span><b>1</b>referente, Lino, dal sopralluogo alla consegna</span>
-      </div>
+      <dl class="spec proof">
+        <div><dt>Direzione</dt><dd>Lino, fondatore di Novam</dd></div>
+        <div><dt>Listino</dt><dd>da 550 a 1.200 €/m²</dd></div>
+        <div><dt>Pratiche</dt><dd>CILA, SCIA, catasto, APE</dd></div>
+        <div><dt>Fine lavori</dt><dd set:html={hv(orLive('Data coperta da penale [SOLO SE CONFERMATO: testo della clausola]', 'Scritta nel cronoprogramma'))} /></div>
+      </dl>
     </div>
   </section>
 
-  <div class="marquee" aria-hidden="true"><div class="marquee__track" data-marquee>
-    {[0, 1].map(() => (<><span>Progetto</span><span>Pratiche</span><span class="it">Impianti</span><span>Massetti</span><span>Finiture</span><span class="it">Consegna</span></>))}
-  </div></div>
+  <section class="sec" id="lavori">
+    <div class="wrap">
+      <div class="works__head">
+        <div><p class="kicker">Cantieri</p><h2 data-reveal>Prima e <em>dopo i lavori</em></h2></div>
+        <p class="lead" data-reveal>Otto appartamenti tra Torino e provincia. Di sette trovi anche le stanze com’erano prima o durante i lavori.</p>
+      </div>
+      <BeforeAfter prima={pic('via-ortigara/zona-giorno-prima')} dopo={pic('via-ortigara/zona-giorno-dopo')} alt="Zona giorno in via Ortigara" scrub ratio="16 / 9" sizes="100vw" />
+      <div class="ba-cap"><span><b>Via Ortigara.</b> Pareti demolite, pilastro mantenuto, cucina aperta sul soggiorno.</span><a class="link-u" href={u('/cantieri/via-ortigara/')}>Apri la scheda</a></div>
+      <div class="works works--gap">{lavori.filter((l) => l.slug !== 'via-ortigara').slice(0, 4).map((l) => <JobCard job={l} />)}</div>
+      <p class="more"><a class="btn" href={u('/cantieri/')}>Tutti i cantieri <span class="arr">→</span></a></p>
+    </div>
+  </section>
 
-  <!-- PROBLEMA: cronoprogramma -->
-  <section class="sec" id="perche">
+  <section class="sec sand" id="metodo">
     <div class="wrap prob__grid" data-gantt-wrap>
       <div class="prob__txt">
-        <p class="kicker">Perché le ristrutturazioni sforano</p>
-        <h2 data-reveal>Sei artigiani, nessuna <em>regia</em></h2>
-        <p class="lead" data-reveal>Muratore, idraulico ed elettricista lavorano ognuno con i suoi tempi. I lavori partono con una data di fine e finiscono mesi dopo, e quando qualcosa va storto ognuno dà la colpa a un altro.</p>
-        <p data-reveal>Con Novam hai una persona sola a cui chiedere: Lino coordina progettisti, squadre e fornitori, e il cronoprogramma lo ricevi scritto prima di aprire il cantiere.</p>
+        <p class="kicker">Direzione del cantiere</p>
+        <h2 data-reveal>Sei mestieri, <em>un programma</em></h2>
+        <p class="lead" data-reveal>I ritardi nascono tra una squadra e l’altra: l’elettricista che aspetta il muratore, il pavimento posato su un massetto non asciutto.</p>
+        <p data-reveal>Lino programma le squadre su un unico calendario e ne risponde a te, dal rilievo alla consegna.</p>
+        <p data-reveal><a class="link-u" href={u('/chi-siamo/#metodo')}>Come lavoriamo, fase per fase</a></p>
       </div>
-      <div class="gantt" data-gantt aria-label="Esempio di cronoprogramma: prima senza coordinamento, poi con un'unica regia">
-        <span class="gantt__state" data-gantt-state>Senza regia</span>
+      <div class="gantt" data-gantt aria-label="Esempio di cronoprogramma: prima senza coordinamento, poi con un’unica direzione">
+        <span class="gantt__state" data-gantt-state>Senza direzione</span>
         <div class="gantt__head"><span></span>{Array.from({ length: 14 }, (_, i) => <span>S{i + 1}</span>)}</div>
         {trades.map((t) => (
           <div class="gantt__row"><span>{t.n}</span><div class="gantt__lane"><i class="bar" style={`--s:${t.a[0]};--d:${t.a[1]}`} data-a={t.a.join(',')} data-b={t.b.join(',')}></i></div></div>
@@ -97,142 +98,51 @@ const notDo = ['Solo pavimentazione', 'Solo rifacimento del bagno', 'Piccoli lav
     </div>
   </section>
 
-  <!-- CONFIGURATORE -->
-  <section class="sec" id="prezzi">
-    <div class="wrap">
-      <div class="sec__head">
-        <p class="kicker">Quanto costa ristrutturare casa a Torino</p>
-        <h2 data-reveal>Il tuo budget, <em>prima</em> del sopralluogo</h2>
-        <p class="lead" data-reveal>Con Novam una ristrutturazione completa costa da 550 a 1.200 € al m², secondo il pacchetto. Per 80 m² vuol dire da 44.000 a 96.000 €. Scegli superficie, tipo di casa e pacchetto: vedi subito quanto ti costa al netto della detrazione.</p>
-      </div>
-      <Calculator />
-    </div>
-  </section>
-
-  <!-- COMPARATORE -->
-  <section class="sec sand" id="pacchetti">
-    <div class="wrap">
-      <div class="sec__head">
-        <p class="kicker">I quattro pacchetti Novam</p>
-        <h2 data-reveal>Cosa cambia tra <span class="mono-h">550</span> e <span class="mono-h">1.200</span> €/m²</h2>
-      </div>
-      <Compare />
-    </div>
-  </section>
-
-  <!-- CANTIERI -->
-  <section class="sec" id="lavori">
-    <div class="wrap">
-      <div class="ba-split">
-        <div>
-          <p class="kicker">Cantieri consegnati</p>
-          <h2 data-reveal>Prima e <em>dopo</em>, stessa stanza</h2>
-          <p class="lead" data-reveal>Le foto sono dei cantieri Novam. Trascina il cursore, o scorri: la stanza si rifà da sola.</p>
-          <div class="ba-cap"><span><b>Via Saorgio</b>, Madonna di Campagna, Torino</span><span set:html={hv('[MQ] m² · durata prevista e reale [DA CONFERMARE]')} /></div>
-        </div>
-        {saorgio.ba?.[0]?.prima && saorgio.ba[0].dopo && (
-          <BeforeAfter prima={saorgio.ba[0].prima} dopo={saorgio.ba[0].dopo} alt="Camera in via Saorgio a Torino" scrub />
-        )}
-      </div>
-      <div class="works" style="margin-top:clamp(3rem,6vw,5rem)">
-        {cards.map((l) => (
-          <article class="card">
-            <div class="card__fig">
-              <div class="card__img"><img src={l.cover} alt={`${l.name}, lavoro Novam`} loading="lazy" decoding="async" /></div>
-              <div class="card__meta"><h3>{l.name}</h3><span set:html={hv(l.zone)} /></div>
-            </div>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- MAPPA -->
-  <section class="sec dark" id="mappa">
-    <div class="wrap">
-      <div class="sec__head">
-        <p class="kicker">Dove abbiamo lavorato</p>
-        <h2 data-reveal>Torino, via per <em>via</em></h2>
-      </div>
-      <WorksMap />
-    </div>
-  </section>
-
-  <!-- FASI: metodo, diario e pagamenti in una sezione -->
-  <section class="sec sand" id="fasi">
-    <div class="wrap">
-      <div class="sec__head">
-        <p class="kicker">Come lavoriamo</p>
-        <h2 data-reveal>Cinque fasi, <em>una</em> data di fine</h2>
-        <p class="lead" data-reveal>Per ogni fase: cosa succede in cantiere, cosa ti arriva sul telefono e cosa si controlla prima della rata.</p>
-      </div>
-      <Fasi />
-    </div>
-  </section>
-
-  <!-- DIETRO I MURI -->
   <section class="sec dark" id="dietro-i-muri">
     <div class="wrap">
       <div class="sec__head">
-        <p class="kicker">Dietro i muri</p>
-        <h2 data-reveal>Quello che non <em>vedi</em> a lavori finiti</h2>
-        <p class="lead" data-reveal>Un bagno bello lo fotografano tutti. La differenza la fanno impianti, guaine e infissi prima che vengano chiusi.</p>
+        <p class="kicker">Impianti e massetti</p>
+        <h2 data-reveal>Quello che si chiude <em>dietro i muri</em></h2>
+        <p class="lead" data-reveal>Impianti, massetti e impermeabilizzazioni a lavori finiti non si vedono, e per rifarli bisogna rompere tutto. Qui trovi cosa comprende ogni pacchetto.</p>
       </div>
       <Xray />
-    </div>
-  </section>
-
-  <!-- CHI SIAMO + COSA NON FACCIAMO -->
-  <section class="sec" id="chi-siamo">
-    <div class="wrap nd">
-      <div>
-        <p class="kicker">Chi c’è dietro Novam</p>
-        <h2 data-reveal>Lino, lo studio tecnico e solo ristrutturazioni <em>complete</em></h2>
-        <p class="lead" data-reveal>Lino lavora nelle ristrutturazioni dal 1997, tra gestione di cantieri complessi e direzione lavori. Ha fondato Novam per portare lo stesso metodo nelle case: un referente, un cronoprogramma, un prezzo al m² scritto.</p>
-        <p data-reveal set:html={hv(`Novam è il marchio di Stabile Srl, in via Frejus 41/B a Torino, società costituita a ${site.companySince}. In ufficio lavorano [N PERSONE] persone tra tecnici e geometri. [FOTO VERE DEL TEAM E DELL'UFFICIO]`)} />
-        <p data-reveal>Lavoriamo con uno studio tecnico interno e squadre coordinate: su un lavoro singolo pagheresti una struttura che non ti serve, e ti conviene un artigiano.</p>
-      </div>
-      <div>
-        <p class="kicker">Cosa non facciamo</p>
-        <ul class="nd__list">{notDo.map((n) => <li data-strike><span>{n}</span></li>)}</ul>
+      <div class="open">
+        {open.map((o) => <figure><Pic src={pic(o.k)} alt={`Cantiere Novam, ${o.t}`} sizes="(max-width: 860px) 100vw, 33vw" /><figcaption><b>{o.t}</b>{o.d}</figcaption></figure>)}
       </div>
     </div>
   </section>
 
-  <!-- SEI DUBBI, SEI REGOLE SCRITTE -->
-  <section class="sec dark fears-sec" id="garanzie">
+  <section class="sec" id="prezzi">
     <div class="wrap">
-      <div class="sec__head">
-        <p class="kicker">I sei dubbi prima di firmare</p>
-        <h2 data-reveal>Clicca la paura, leggi la <em>regola</em></h2>
-        <p class="lead" data-reveal>Chi ristruttura casa a Torino si fa sempre le stesse sei domande. Apri ogni scheda per vedere cosa prevede il metodo Novam e cosa va scritto prima di aprire il cantiere.</p>
+      <div class="works__head">
+        <div><p class="kicker">Prezzi al m²</p><h2 data-reveal>Quattro pacchetti, <em>prezzo pubblico</em></h2></div>
+        <p class="lead" data-reveal>Con Novam una ristrutturazione completa costa da 550 a 1.200 € al m². Per 80 m² vuol dire da 44.000 a 96.000 €.</p>
       </div>
-      <Fears />
+      <Packs />
+      <p class="more"><a class="btn" href={u('/quanto-costa-ristrutturare-casa-torino/')}>Calcola il costo della tua casa <span class="arr">→</span></a></p>
     </div>
   </section>
 
-  <!-- FAQ -->
-  <section class="sec" id="domande">
-    <div class="wrap two">
-      <h2>Domande <em>frequenti</em></h2>
-      <Faq items={homeFaq} />
-    </div>
-  </section>
-
-  <!-- CONTATTI -->
-  <section class="sec dark" id="contatti">
-    <div class="wrap cta__grid">
-      <div>
-        <p class="kicker">Sopralluogo gratuito</p>
-        <h2 data-reveal>Vediamo la tua <em>casa</em></h2>
-        <p class="lead" set:html={hv('Ti richiamiamo [TEMPO DI RISPOSTA] per fissare il giorno. Sopralluogo, rilievo, bozza di progetto e preventivo sono gratuiti.')} />
-        <div class="cta__info">
-          <div><span>Telefono</span><a href={`tel:${site.phoneHref}`}><strong>{site.phone}</strong></a></div>
-          <div><span>WhatsApp</span><a href={`https://wa.me/${site.whatsapp}`}><strong>{site.whatsappLabel}</strong></a></div>
-          <div><span>Ufficio</span><strong>{site.street}, Torino</strong><br /><span style="text-transform:none;letter-spacing:0;font-weight:400">{site.hours}</span></div>
+  <section class="sec sand" id="studio">
+    <div class="wrap">
+      <div class="lino">
+        <div class="lino__ph"><Pic src={lino} alt="Lino, fondatore di Novam" sizes="(max-width: 860px) 100vw, 40vw" /></div>
+        <div>
+          <p class="kicker">Chi dirige i lavori</p>
+          <h2 data-reveal>Lino, <em>fondatore</em></h2>
+          <p class="lead" data-reveal>Viene dalla gestione di cantieri complessi e dalla direzione lavori. Con Novam applica lo stesso metodo agli appartamenti.</p>
+          <p data-reveal>È il tuo unico interlocutore per progettisti, squadre e fornitori, e resta il riferimento anche per l’assistenza dopo la consegna.</p>
+          <p data-reveal><a class="link-u" href={u('/chi-siamo/')}>Lo studio e il metodo</a></p>
         </div>
       </div>
-      <LeadForm />
+      <div class="vid__head"><h3>Le lavorazioni, spiegate in cantiere</h3><p class="muted">Dai video che Novam pubblica su Facebook.</p></div>
+      <Videos />
     </div>
   </section>
+
+  <section class="sec" id="domande">
+    <div class="wrap two"><h2>Domande <em>frequenti</em></h2><Faq items={homeFaq} /></div>
+  </section>
+
+  <Contact />
 </Base>

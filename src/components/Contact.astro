@@ -1,0 +1,22 @@
+---
+import { site } from '../data/site';
+import { hv } from '../lib/txt';
+import LeadForm from './LeadForm.astro';
+interface Props { title?: string; em?: string; text?: string }
+const { title = 'Parliamo della tua', em = 'casa', text = 'Sopralluogo, rilievo, bozza di progetto e preventivo sono gratuiti. Ti richiamiamo [TEMPO DI RISPOSTA] per fissare il giorno.' } = Astro.props;
+---
+<section class="sec dark" id="contatti">
+  <div class="wrap cta__grid">
+    <div>
+      <p class="kicker">Sopralluogo tecnico gratuito</p>
+      <h2 data-reveal>{title} <em>{em}</em></h2>
+      <p class="lead" style="margin-top:1.4rem" set:html={hv(text)} />
+      <div class="cta__info">
+        <div><span>Telefono</span><a href={`tel:${site.phoneHref}`}><strong>{site.phone}</strong></a></div>
+        <div><span>WhatsApp</span><a href={`https://wa.me/${site.whatsapp}`} rel="noopener"><strong>{site.whatsappLabel}</strong></a></div>
+        <div><span>Ufficio</span><strong>{site.street}, Torino</strong><small>{site.hours}</small></div>
+      </div>
+    </div>
+    <LeadForm />
+  </div>
+</section>

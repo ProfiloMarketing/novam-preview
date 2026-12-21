@@ -1,0 +1,67 @@
+---
+import Base from '../../layouts/Base.astro';
+import Pic from '../../components/Pic.astro';
+import Fasi from '../../components/Fasi.astro';
+import Crono from '../../components/Crono.astro';
+import Fears from '../../components/Fears.astro';
+import Videos from '../../components/Videos.astro';
+import Contact from '../../components/Contact.astro';
+import { site } from '../../data/site';
+import { hv } from '../../lib/txt';
+import { u, isPreview } from '../../lib/url';
+import lino from '../../assets/novam/lino.webp';
+import ufficio from '../../assets/novam/ufficio.webp';
+const services = [
+  ['Progettazione', 'Rilievo, bozza di progetto, render 3D, scelta di materiali e finiture negli showroom dei partner.'],
+  ['Pratiche edilizie', 'CILA, anche in sanatoria, SCIA e cambio di destinazione d’uso.'],
+  ['Catasto', 'Visure, planimetrie, variazioni e accatastamento.'],
+  ['Energia e detrazioni', 'APE, pratica ENEA, Conto Termico e documenti per la detrazione fiscale.'],
+  ['Direzione delle squadre', 'Muratori, idraulici, elettricisti, posatori, serramentisti e decoratori su un unico calendario.'],
+];
+const notDo = ['Solo pavimentazione', 'Solo rifacimento del bagno', 'Piccole manutenzioni', 'Sola fornitura di materiali', 'Sola decorazione'];
+---
+<Base title="Studio tecnico e direzione cantiere a Torino | Novam" description="Chi dirige i cantieri Novam a Torino, come è organizzato lo studio tecnico e come si svolge una ristrutturazione, dal rilievo alla consegna." pageType="AboutPage" crumbs={[{ name: 'Studio e metodo', path: '/chi-siamo/' }]}>
+  <section class="phero"><div class="wrap">
+    <p class="crumb"><a href={u('/')}>Home</a><span>/</span><span>Studio e metodo</span></p>
+    <h1>Uno studio tecnico che <em>dirige il cantiere</em></h1>
+    <p class="lead phero__lead">Progetto, pratiche e squadre fanno capo alla stessa persona. Chi scrive le date del cronoprogramma è chi poi le deve rispettare.</p>
+  </div></section>
+  <section class="sec sec--top0"><div class="wrap team">
+    <figure><Pic src={lino} alt="Lino, fondatore di Novam" sizes="(max-width: 860px) 100vw, 33vw" /><figcaption><b>Lino</b><span>Fondatore. Progettazione, direzione del cantiere, unico referente del cliente.</span></figcaption></figure>
+    {isPreview && <figure><div class="team__ph"><span set:html={hv('[FOTO DEL RESPONSABILE IN CANTIERE]')} /></div><figcaption><b set:html={hv('[NOME]')} /><span set:html={hv('Il collega che appare con Lino nei video tecnici. [RUOLO E ANNI DI ESPERIENZA]')} /></figcaption></figure>}
+    <figure><Pic src={ufficio} alt="Sala riunioni dell’ufficio Novam in via Frejus a Torino" sizes="(max-width: 860px) 100vw, 33vw" /><figcaption><b>{site.street}</b><span>L’ufficio di Torino, {site.hours}.</span></figcaption></figure>
+  </div></section>
+  <section class="sec sand"><div class="wrap two">
+    <h2>Cosa fa <em>lo studio</em></h2>
+    <div class="drivers">{services.map(([k, v]) => <div><b>{k}</b><span>{v}</span></div>)}</div>
+  </div></section>
+  <section class="sec" id="metodo"><div class="wrap">
+    <div class="sec__head"><p class="kicker">Il metodo</p><h2 data-reveal>Cinque fasi, <em>una data di fine</em></h2><p class="lead" data-reveal>Per ogni fase trovi cosa succede in cantiere e cosa si controlla prima di passare alla successiva.</p></div>
+    <Fasi />
+  </div></section>
+  <section class="sec dark" id="cronoprogramma"><div class="wrap">
+    <div class="works__head">
+      <div><p class="kicker">Cronoprogramma</p><h2 data-reveal>Ogni lavorazione ha <em>il suo giorno</em></h2></div>
+      <p class="lead" data-reveal>Lo ricevi prima dell’apertura del cantiere e lo confronti, settimana per settimana, con quello che vedi in casa.</p>
+    </div>
+    <Crono />
+    {isPreview && <div class="pen">
+      <p class="kicker">Garanzia sui tempi</p>
+      <p class="pen__t">La data di fine lavori è certa ed è <em>coperta da penale</em>.</p>
+      <p class="muted" set:html={hv('[SOLO SE CONFERMATO: la pagina Chi siamo la promette, la landing di marzo 2026 non la cita: servono importo, soglia di ritardo ed esclusioni del contratto]')} />
+    </div>}
+  </div></section>
+  <section class="sec dark fears-sec" id="garanzie"><div class="wrap">
+    <div class="sec__head"><p class="kicker">Prima di firmare</p><h2 data-reveal>Sei dubbi, <em>sei risposte</em></h2><p class="lead" data-reveal>Apri una scheda per leggere cosa prevede il metodo Novam.</p></div>
+    <Fears />
+  </div></section>
+  <section class="sec"><div class="wrap">
+    <div class="works__head"><div><p class="kicker">Video tecnici</p><h2 data-reveal>Le lavorazioni, <em>in cantiere</em></h2></div><p class="lead" data-reveal>Chi segue i lavori spiega perché si fanno in un certo modo.</p></div>
+    <Videos />
+  </div></section>
+  <section class="sec sand"><div class="wrap nd">
+    <div><p class="kicker">Cosa non facciamo</p><h2 data-reveal>Solo ristrutturazioni <em>complete</em></h2><p class="lead" data-reveal>Studio tecnico e squadre coordinate hanno senso su un appartamento intero. Per un lavoro singolo ti conviene un artigiano.</p></div>
+    <ul class="nd__list">{notDo.map((n) => <li data-strike><span>{n}</span></li>)}</ul>
+  </div></section>
+  <Contact />
+</Base>

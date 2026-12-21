@@ -180,7 +180,7 @@ html.pv-ex .pv-when-ph { display: none; }
 /* Before / after */
 .ba { position: relative; aspect-ratio: 16 / 10; border-radius: var(--r); overflow: clip; user-select: none; touch-action: pan-y; cursor: ew-resize; background: var(--sand); --p: 50%; }
 .ba picture, .ba img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.ba__after { clip-path: inset(0 0 0 var(--p)); }
+.ba__after { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--p)); }
 .ba__line { position: absolute; top: 0; bottom: 0; left: var(--p); width: 2px; margin-left: -1px; background: #fff; z-index: 3; pointer-events: none; }
 .ba__knob { position: absolute; top: 50%; left: var(--p); z-index: 4; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: var(--red); color: #fff; display: grid; place-items: center; font-size: .7rem; font-weight: 700; letter-spacing: .08em; box-shadow: 0 10px 30px rgba(0, 0, 0, .3); border: 0; cursor: ew-resize; }
 .ba__lab { position: absolute; top: 1rem; z-index: 3; background: rgba(20, 20, 20, .72); color: #fff; font-size: .72rem; font-weight: 700; padding: .4rem .75rem; border-radius: 99px; letter-spacing: .12em; text-transform: uppercase; backdrop-filter: blur(6px); }
@@ -398,7 +398,7 @@ input[type='range']::-moz-range-thumb { width: 22px; height: 22px; border-radius
 
 /* Map */
 .wmap { display: grid; grid-template-columns: 1.4fr .9fr; gap: 1.4rem; }
-.wmap__map { min-height: 560px; border-radius: var(--r); overflow: clip; background: #1b1b1b; border: 1px solid var(--line-l); position: relative; }
+.wmap__map { isolation: isolate; z-index: 0; min-height: 560px; border-radius: var(--r); overflow: clip; background: #1b1b1b; border: 1px solid var(--line-l); position: relative; }
 .wmap__fallback { position: absolute; inset: auto 1rem 1rem; color: #8f8a81; font-size: .85rem; }
 .wmap__side { display: grid; gap: 1.2rem; align-content: start; }
 .wmap__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-l); }
@@ -541,7 +541,7 @@ input[type='range']::-moz-range-thumb { width: 22px; height: 22px; border-radius
 .nd__list li { font-size: clamp(1.6rem, 1.1rem + 2.2vw, 3.2rem); font-weight: 700; font-variation-settings: 'wdth' 70; line-height: 1.15; padding: .35rem 0; border-bottom: 1px solid var(--line); color: var(--mute); }
 .nd__list span { position: relative; }
 .nd__list span::after { content: ''; position: absolute; left: -2%; right: -2%; top: 55%; height: .09em; background: var(--red); transform-origin: left; transform: scaleX(var(--k, 1)); }
-.js .nd__list span::after { --k: 0; }
+.js .nd__list span { --k: 0; }
 @media (max-width: 860px) { .nd { grid-template-columns: 1fr; } }
 
 /* Who */

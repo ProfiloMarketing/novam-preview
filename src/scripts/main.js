@@ -32,7 +32,11 @@ if (motion) {
     history.pushState({ ...(history.state || {}) }, '', id);
   }));
   // Links to other pages: stop inertia so the next page does not inherit it.
-  $$('a[href]:not([href^="#"])').forEach((a) => a.addEventListener('click', () => lenis.stop()));
+  // Only when this tab really leaves: tel:, WhatsApp, new-tab clicks and downloads must not freeze the page.
+  $$('a[href]:not([href^="#"])').forEach((a) => a.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank' || a.origin !== location.origin) return;
+    lenis.stop();
+  }));
   addEventListener('pageshow', (e) => { if (e.persisted) lenis.start(); });
 }
 const restore = () => {
@@ -68,16 +72,14 @@ syncHeader();
 
 /* ---------- Hero intro: lines rise, the floor plan draws itself, then wipes away to the finished flat ---------- */
 const plan = $('[data-plan]');
-if (motion) {
+if (motion && $('.hero')) {
   const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
   tl.to('.hero h1 .ln > span', { y: 0, duration: 1.3, stagger: 0.12 }, 0.15)
     .to('.hero__lead, .hero__ctas, .proof', { opacity: 1, duration: 1, stagger: 0.1 }, 0.7);
   if (plan) {
     const strokes = $$('path', plan);
     strokes.forEach((p) => { const l = p.getTotalLength(); p.style.strokeDasharray = l; p.style.strokeDashoffset = l; });
-    gsap.set($$('text', plan), { opacity: 0 });
     tl.to(strokes, { strokeDashoffset: 0, duration: 1.8, ease: 'power2.inOut', stagger: 0.08 }, 0.2)
-      .to($$('text', plan), { opacity: 1, duration: 0.6, stagger: 0.05 }, 1.2)
       .to(plan, { clipPath: 'inset(0% 0% 100% 0%)', duration: 1.4, ease: 'expo.inOut' }, 2.6)
       .from('[data-hero-photo] img', { scale: 1.25, duration: 2.2, ease: 'expo.out' }, 2.6);
   }
@@ -102,7 +104,7 @@ if (gantt) {
   const bars = $$('.bar', gantt);
   const state = $('[data-gantt-state]', gantt);
   const end = $('[data-gantt-end]', gantt);
-  const setOrdered = (on) => { state.textContent = on ? 'Con la regia di Lino' : 'Senza regia'; state.style.background = on ? '#141414' : ''; end.textContent = on ? 'Fine: settimana 10, scritta nel cronoprogramma' : 'Fine: settimana 14+'; };
+  const setOrdered = (on) => { state.textContent = on ? 'Direzione unica' : 'Senza direzione'; state.style.background = on ? '#141414' : ''; end.textContent = on ? 'Fine: settimana 10, scritta nel cronoprogramma' : 'Fine: settimana 14+'; };
   if (motion) {
     const tl = gsap.timeline({ scrollTrigger: { trigger: '[data-gantt-wrap]', start: 'top 18%', end: '+=550', scrub: 0.8, pin: innerWidth > 900, onUpdate: (s) => setOrdered(s.progress > 0.6) } });
     bars.forEach((b, i) => {
@@ -172,9 +174,23 @@ const cmp = $('[data-cmp]');
 if (cmp) {
   $('[data-cmp-diff]', cmp).addEventListener('change', (e) => { cmp.classList.toggle('only-diff', e.target.checked); ScrollTrigger.refresh(); });
   document.addEventListener('novam:m2', (e) => {
-    $('[data-cmp-m2]', cmp).textContent = e.detail;
+    $$('[data-cmp-m2]', cmp).forEach((el) => { el.textContent = e.detail; });
     $$('[data-cmp-tot]', cmp).forEach((el) => { el.textContent = `${fmt(e.detail * +el.dataset.cmpTot)} €`; });
   });
+}
+
+/* ---------- Comparator on phones: one package at a time ---------- */
+const cmpm = $('[data-cmpm]');
+if (cmpm) cmpm.addEventListener('change', (e) => { $$('[data-cmpm-pane]', cmpm).forEach((p) => (p.hidden = p.dataset.cmpmPane !== e.target.value)); ScrollTrigger.refresh(); });
+
+/* ---------- Mobile menu ---------- */
+const menuBtn = $('[data-menu-btn]');
+if (menuBtn) {
+  const menu = $('[data-menu]');
+  const setMenu = (on) => { menuBtn.setAttribute('aria-expanded', String(on)); menu.hidden = !on; hdr.classList.toggle('is-open', on); };
+  menuBtn.addEventListener('click', () => setMenu(menu.hidden));
+  $$('a', menu).forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); menuBtn.focus(); } });
 }
 
 /* ---------- Map (Leaflet, loaded when the section gets close) ---------- */
@@ -191,7 +207,7 @@ if (wmap) {
     pins.forEach((p) => {
       const icon = L.divIcon({ className: '', html: '<div class="pin"></div>', iconSize: [18, 18], iconAnchor: [9, 9] });
       markers[p.slug] = L.marker([p.lat, p.lng], { icon, title: p.name }).addTo(map)
-        .bindPopup(`${p.cover ? `<img src="${p.cover}" alt="">` : ''}<p><strong>${p.name}</strong><br>${p.zone}</p>`);
+        .bindPopup(`${p.cover ? `<img src="${p.cover}" alt="">` : ''}<p><strong>${p.name}</strong><br>${p.zone}<br><a href="${p.url}">Apri la scheda</a></p>`);
     });
     const fixMap = () => map.invalidateSize();
     map.fitBounds(L.latLngBounds(pins.map((p) => [p.lat, p.lng])).pad(0.18));

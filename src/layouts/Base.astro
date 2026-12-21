@@ -4,6 +4,7 @@ import '@fontsource/instrument-serif/400.css';
 import '@fontsource/instrument-serif/400-italic.css';
 import '@fontsource/jetbrains-mono/500.css';
 import '../styles/global.css';
+import '../styles/pages.css';
 import { site } from '../data/site';
 import { pageUpdated } from '../data/dates.mjs';
 import { buildGraph, abs, type Faq, type PageType } from '../lib/schema';
@@ -15,9 +16,9 @@ import MobileBar from '../components/MobileBar.astro';
 
 interface Props {
   title?: string; description?: string; faqs?: Faq[]; crumbs?: { name: string; path: string }[];
-  service?: Parameters<typeof buildGraph>[0]['service']; pageType?: PageType; image?: string;
+  service?: Parameters<typeof buildGraph>[0]['service']; pageType?: PageType; image?: string; darkTop?: boolean;
 }
-const { title = site.title, description = site.description, faqs, crumbs, service, pageType, image } = Astro.props;
+const { title = site.title, description = site.description, faqs, crumbs, service, pageType, image, darkTop = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const pagePath = Astro.url.pathname.slice(base.length) || '/';
 const canonical = abs(pagePath);
@@ -48,17 +49,17 @@ const index = site.indexable && !isPreview;
     <link rel="sitemap" type="application/xml" href={u('/sitemap-index.xml')} />
     <script type="application/ld+json" set:html={graph} />
     <script is:inline>document.documentElement.classList.add('js');</script>
-    {isPreview && <script is:inline>(function(){var on=true;try{on=localStorage.getItem('novam-ex')!=='0'}catch(e){}if(on)document.documentElement.classList.add('pv-ex');})();</script>}
+    {isPreview && <script is:inline>(function(){var on=false;try{on=localStorage.getItem('novam-ex')==='1'}catch(e){}if(on)document.documentElement.classList.add('pv-ex');})();</script>}
   </head>
   <body>
     <a class="skip" href="#main">Vai al contenuto</a>
     {isPreview && (
       <div class="preview-ribbon" data-ribbon>
-        <p><strong>Anteprima del nuovo sito Novam</strong> · <span class="pv-when-ex">numeri e prezzi di esempio (bordo rosso tratteggiato), non reali</span><span class="pv-when-ph">in giallo i dati che servono da Novam</span> · foto di Novam · il modulo non invia dati</p>
+        <p><strong>Anteprima del nuovo sito Novam</strong> · <span class="pv-when-ex">vista con dati di esempio: i valori con il bordo rosso sono inventati e le note "da confermare" sono nascoste</span><span class="pv-when-ph">in giallo quello che Novam deve ancora confermare o fornire</span> · foto di Novam · il modulo non invia dati</p>
         <button type="button" class="pv-toggle" data-pv-toggle hidden><span class="pv-when-ph">Mostra dati di esempio</span><span class="pv-when-ex">Mostra cosa manca</span></button>
       </div>
     )}
-    <Header />
+    <Header dark={darkTop} />
     <main id="main"><slot /></main>
     <Footer />
     <MobileBar />

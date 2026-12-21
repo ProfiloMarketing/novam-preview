@@ -3,8 +3,9 @@
 // (animated point-cloud canvas + laser sweep curtain + isolatable electrical/plumbing/waterproofing layers).
 // Clearly labelled as an illustrative schematic: real site macro photos replace it once shot with Novam.
 import { hv } from '../lib/txt';
+import Pic from './Pic.astro';
 import { pic } from '../data/lavori';
-const photo = pic('6-cucina-angolo-cottura-e-finestra-dopo.jpg');
+const photo = pic('via-sanremo/cucina-dopo');
 const spots = [
   { x: 20, y: 34, c: '#f5b942', t: 'Impianto elettrico', d: 'Livello 1 nei pacchetti Smart e Full, domotico da Excellent. A fine lavori consegniamo la dichiarazione di conformità prevista dal D.M. 37/08.' },
   { x: 60, y: 64, c: '#57c7ff', t: 'Impianto idraulico', d: 'Rifatto in tutti i pacchetti. [DA CONFERMARE: collettori ispezionabili, prova di tenuta e foto delle tracce prima di chiudere]' },
@@ -15,7 +16,7 @@ const spots = [
 ---
 <div class="xr" data-xr>
   <div class="xr__stage" data-xr-stage>
-    {photo && <img class="xr__photo" src={photo} alt="Cucina ristrutturata da Novam in via Saorgio" loading="lazy" decoding="async" width="1600" height="1000" />}
+    <Pic class="xr__photo" src={photo} alt="Cucina ristrutturata da Novam in via Sanremo a Torino" sizes="(max-width: 900px) 100vw, 60vw" />
 
     <div class="xr__scan" data-xr-scan>
       <canvas class="xr__canvas" data-xr-canvas aria-hidden="true"></canvas>
@@ -80,6 +81,6 @@ const spots = [
         </li>
       ))}
     </ol>
-    <p class="xr__legal muted">Schema illustrativo su foto reale di Via Saorgio (non è il progetto esecutivo di questa cucina). In produzione si affiancano foto reali da cantiere a muro aperto.</p>
+    <p class="xr__legal muted">Schema illustrativo sulla foto di via Sanremo: non è il progetto esecutivo di questa cucina.</p>
   </div>
 </div>

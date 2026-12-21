@@ -1,0 +1,56 @@
+---
+import Base from '../../layouts/Base.astro';
+import BeforeAfter from '../../components/BeforeAfter.astro';
+import Pic from '../../components/Pic.astro';
+import Contact from '../../components/Contact.astro';
+import { lavori, jobPic, type Lavoro } from '../../data/lavori';
+import { hv, hasPh } from '../../lib/txt';
+import { u, isPreview } from '../../lib/url';
+export const getStaticPaths = () => lavori.map((job, i) => ({ params: { slug: job.slug }, props: { job, next: lavori[(i + 1) % lavori.length] } }));
+const { job, next } = Astro.props as { job: Lavoro; next: Lavoro };
+const place = /Torino$/.test(job.zone) ? `${job.name} a Torino` : job.name;
+const facts = [['Zona', job.zone], ['Ambienti', job.rooms], ['Superficie', '[DATO DA NOVAM]'], ['Durata prevista e reale', '[DATO DA NOVAM]'], ['Pacchetto', '[DATO DA NOVAM]']].filter(([, v]) => isPreview || !hasPh(v));
+const tall = (key: string) => { const p = jobPic(job, key); return p.height > p.width; };
+const wide = job.pairs.filter((p) => !tall(`${p.key}-dopo`));
+const high = job.pairs.filter((p) => tall(`${p.key}-dopo`));
+---
+<Base title={`Ristrutturazione ${place} | Novam`} description={job.summary} crumbs={[{ name: 'Cantieri', path: '/cantieri/' }, { name: job.name, path: `/cantieri/${job.slug}/` }]}>
+  <section class="phero pj-hero"><div class="wrap">
+    <p class="crumb"><a href={u('/')}>Home</a><span>/</span><a href={u('/cantieri/')}>Cantieri</a><span>/</span><span>{job.name}</span></p>
+    <div class="pj-top"><h1>{job.name}</h1><p class="lead">{job.title}</p></div>
+    <div class:list={['pj-fig', tall(job.cover) && 'pj-fig--tall']}>
+      <div class="pj-hero__img"><Pic src={jobPic(job, job.cover)} alt={`${job.name}, casa finita`} sizes={tall(job.cover) ? '(max-width: 860px) 100vw, 45vw' : '100vw'} eager /></div>
+      <dl class="facts">{facts.map(([k, v]) => <div><dt>{k}</dt><dd set:html={hv(v)} /></div>)}</dl>
+    </div>
+  </div></section>
+  <section class="sec sec--top0"><div class="wrap two">
+    <h2>I lavori</h2>
+    <div>
+      <p class="lead pj-sum">{job.summary}</p>
+      <ul class="lst">{job.works.map((w) => <li>{w}</li>)}</ul>
+      {isPreview && <p class="muted" set:html={hv('[DA CONFERMARE: elenco ricavato dalle foto, da completare con Novam]')} />}
+    </div>
+  </div></section>
+  {job.pairs.length > 0 && (
+    <section class="sec sand"><div class="wrap">
+      <div class="sec__head"><p class="kicker">{job.pairs[0].stage ? 'In corso e finito' : 'Prima e dopo'}</p><h2>Stanza per <em>stanza</em></h2></div>
+      {[wide, high].filter((g) => g.length).map((g) => (
+        <div class:list={['pairs', g === high && 'pairs--tall', g === wide && g.length % 2 === 1 && 'pairs--odd']}>
+          {g.map((p) => (
+            <figure>
+              <BeforeAfter prima={jobPic(job, `${p.key}-prima`)} dopo={jobPic(job, `${p.key}-dopo`)} stage={p.stage} alt={`${p.label}, ${job.name}`} sizes="(max-width: 860px) 100vw, 60vw" />
+              <figcaption>{p.label}</figcaption>
+            </figure>
+          ))}
+        </div>
+      ))}
+    </div></section>
+  )}
+  {job.extra.length > 0 && (
+    <section class="sec"><div class="wrap">
+      <div class:list={['mos', job.extra.length < 3 && 'mos--few']}>{job.extra.map((e) => <figure class:list={[!tall(e.key) && 'is-wide']}><Pic src={jobPic(job, e.key)} alt={`${e.label}, ${job.name}`} sizes="(max-width: 860px) 100vw, 50vw" /><figcaption>{e.label}</figcaption></figure>)}</div>
+    </div></section>
+  )}
+  <div class="wrap"><a class="next" href={u(`/cantieri/${next.slug}/`)}><span class="kicker">Prossimo cantiere</span><strong>{next.name}</strong></a></div>
+  <Contact />
+</Base>

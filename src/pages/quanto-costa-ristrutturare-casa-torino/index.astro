@@ -1,0 +1,55 @@
+---
+import Base from '../../layouts/Base.astro';
+import Calculator from '../../components/Calculator.astro';
+import Compare from '../../components/Compare.astro';
+import Faq from '../../components/Faq.astro';
+import Contact from '../../components/Contact.astro';
+import { packs, eur } from '../../data/prices';
+import { priceFaq } from '../../data/faq';
+import { hv } from '../../lib/txt';
+import { u } from '../../lib/url';
+const path = '/quanto-costa-ristrutturare-casa-torino/';
+const title = 'Quanto costa ristrutturare casa a Torino? Prezzi al m²';
+const description = 'Prezzi al m² di Novam per ristrutturare un appartamento a Torino, con esempi su 60, 80 e 100 m², cosa è incluso e cosa fa salire il prezzo.';
+const drivers = [
+  ['Impianti', 'Nei quattro pacchetti elettrico e idraulico si rifanno. Se i tuoi sono recenti e a norma, al sopralluogo valutiamo cosa si può tenere.'],
+  ['Distribuzione', 'Spostare cucina o bagno vuol dire spostare anche gli scarichi, quindi più opere murarie.'],
+  ['Numero di bagni', 'Il bagno concentra impianti, impermeabilizzazione e posa in pochi metri: a parità di superficie, una casa con due bagni costa di più.'],
+  ['Infissi', 'Compresi dal pacchetto Full in su, in PVC, alluminio o legno/alluminio.'],
+  ['Accesso al cantiere', 'Piano alto senza ascensore, occupazione del suolo e orari del condominio incidono su tempi e trasporti.'],
+];
+---
+<Base title={title} description={description} faqs={priceFaq} crumbs={[{ name: 'Prezzi', path }]} service={{ name: 'Ristrutturazione completa di appartamenti a Torino', description, offers: packs.map((p) => ({ name: `Pacchetto ${p.name}`, perM2: p.perM2 })) }}>
+  <section class="phero"><div class="wrap">
+    <p class="crumb"><a href={u('/')}>Home</a><span>/</span><span>Prezzi</span></p>
+    <h1>Quanto costa ristrutturare casa <em class="nw">a Torino</em></h1>
+    <div class="answer">
+      <div>
+        <p class="lead" set:html={hv('Con Novam una ristrutturazione completa costa da 550 a 1.200 € al m², secondo il pacchetto. Sono compresi demolizioni, massetti, impianti elettrico e idraulico, opere da piastrellista e pulizia finale. [DA CONFERMARE: listino 2025 ancora valido e pubblicabile, IVA inclusa o esclusa]')} />
+        <p class="updated">Dal listino Novam 2025. Il prezzo definitivo è nel preventivo, dopo il sopralluogo.</p>
+      </div>
+      <div class="answer__box"><span>Appartamento di 80 m²</span><span class="big">44.000 – 96.000 €</span><span>Dal pacchetto Smart al Royal, prima della detrazione fiscale.</span></div>
+    </div>
+  </div></section>
+  <section class="sec sec--top0" id="calcolo"><div class="wrap"><Calculator /></div></section>
+  <section class="sec sand" id="pacchetti"><div class="wrap">
+    <div class="sec__head"><p class="kicker">I quattro pacchetti</p><h2 data-reveal>Cosa cambia tra 550 <em>e 1.200 €/m²</em></h2></div>
+    <Compare />
+  </div></section>
+  <section class="sec"><div class="wrap two">
+    <h2>Esempi per <em>metratura</em></h2>
+    <div>
+      <table class="tbl tbl--sz">
+        <thead><tr><th scope="col">Pacchetto</th><th scope="col">60 m²</th><th scope="col">80 m²</th><th scope="col">100 m²</th></tr></thead>
+        <tbody>{packs.map((p) => <tr><td>{p.name}</td>{[60, 80, 100].map((m) => <td class="num">{eur(p.perM2 * m)} €</td>)}</tr>)}</tbody>
+      </table>
+      <p class="updated" style="margin-top:1.2rem">Metri quadri per prezzo di listino, senza opere extra.</p>
+    </div>
+  </div></section>
+  <section class="sec sand"><div class="wrap two">
+    <h2>Cosa sposta <em>il prezzo</em></h2>
+    <div class="drivers">{drivers.map(([k, v]) => <div><b>{k}</b><span>{v}</span></div>)}</div>
+  </div></section>
+  <section class="sec" id="domande"><div class="wrap two"><h2>Domande sui <em>costi</em></h2><Faq items={priceFaq} /></div></section>
+  <Contact title="Il prezzo della" em="tua casa" text="Veniamo a misurarla e ricevi il preventivo voce per voce, con il cronoprogramma. Sopralluogo e preventivo sono gratuiti." />
+</Base>

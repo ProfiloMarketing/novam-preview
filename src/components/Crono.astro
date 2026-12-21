@@ -1,0 +1,24 @@
+---
+// Work breakdown of a job as a Gantt chart. Phases and items follow the template Novam shows on its March 2026
+// landing page; bar positions are an illustrative ten-week example (the template image has garbled dates, so it is
+// not published). Columns = 50 working days.
+const groups = [
+  { g: 'Opere preliminari', r: [['Allestimento cantiere e protezioni', 0, 3], ['Demolizioni e rimozioni', 2, 9]] },
+  { g: 'Impianti', r: [['Impianto termoidraulico', 10, 9], ['Impianto elettrico, tracce e linee', 11, 11], ['Predisposizione climatizzazione', 14, 5]] },
+  { g: 'Nuove opere', r: [['Chiusura tracce e intonaci', 20, 6], ['Massetti, con asciugatura', 23, 8], ['Pavimenti e rivestimenti', 31, 9]] },
+  { g: 'Finiture', r: [['Tinteggiatura', 38, 6], ['Porte interne', 42, 3], ['Sanitari e placche elettriche', 43, 3]] },
+  { g: 'Collaudo', r: [['Collaudo impianti', 46, 2], ['Sgombero e pulizia finale', 48, 2]] },
+] as { g: string; r: [string, number, number][] }[];
+const visits = [9, 19, 30, 40, 48];
+---
+<figure class="cr">
+  <div class="cr__h" aria-hidden="true"><span></span><div>{[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((w) => <span class="mono">S{w}</span>)}</div></div>
+  {groups.map((x) => (
+    <div class="cr__g">
+      <h3>{x.g}</h3>
+      {x.r.map(([t, s, d]) => <div class="cr__r"><span>{t}</span><div class="cr__l"><i style={`--s:${s};--d:${d}`}></i></div></div>)}
+    </div>
+  ))}
+  <div class="cr__r cr__v"><span>Sopralluoghi programmati</span><div class="cr__l">{visits.map((v) => <b style={`--s:${v}`}></b>)}</div></div>
+  <figcaption class="muted">Esempio illustrativo su dieci settimane. Il tuo cronoprogramma riporta le date di calendario delle lavorazioni previste a casa tua.</figcaption>
+</figure>

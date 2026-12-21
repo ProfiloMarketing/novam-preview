@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import JobCard from '../../components/JobCard.astro';
+import WorksMap from '../../components/WorksMap.astro';
+import Contact from '../../components/Contact.astro';
+import { lavori } from '../../data/lavori';
+import { u } from '../../lib/url';
+---
+<Base title="Ristrutturazioni a Torino: cantieri prima e dopo | Novam" description="Otto appartamenti ristrutturati da Novam a Torino e provincia, con i lavori eseguiti e, per sette di loro, le foto delle stanze prima e dopo." pageType="CollectionPage" crumbs={[{ name: 'Cantieri', path: '/cantieri/' }]}>
+  <section class="phero"><div class="wrap">
+    <p class="crumb"><a href={u('/')}>Home</a><span>/</span><span>Cantieri</span></p>
+    <h1>Cantieri a Torino, <em>prima e dopo</em></h1>
+    <p class="lead phero__lead">Otto appartamenti ristrutturati, con i lavori eseguiti in ciascuno. Di sette trovi anche le stanze prima dei lavori o in cantiere.</p>
+  </div></section>
+  <section class="sec sec--top0"><div class="wrap"><div class="works">{lavori.map((l) => <JobCard job={l} />)}</div></div></section>
+  <section class="sec dark" id="mappa"><div class="wrap">
+    <div class="sec__head"><p class="kicker">Dove abbiamo lavorato</p><h2 data-reveal>Torino, via per <em>via</em></h2></div>
+    <WorksMap />
+  </div></section>
+  <Contact />
+</Base>

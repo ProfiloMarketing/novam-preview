@@ -1,11 +1,13 @@
 ---
-interface Props { prima: string; dopo: string; alt: string; scrub?: boolean }
-const { prima, dopo, alt, scrub = false } = Astro.props;
+import type { ImageMetadata } from 'astro';
+import Pic from './Pic.astro';
+interface Props { prima: ImageMetadata; dopo: ImageMetadata; alt: string; scrub?: boolean; stage?: string; sizes?: string; ratio?: string }
+const { prima, dopo, alt, scrub = false, stage = 'Prima', sizes = '(max-width: 860px) 100vw, 60vw', ratio } = Astro.props;
 ---
-<div class="ba" data-ba data-scrub={scrub ? '' : undefined}>
-  <img src={prima} alt={`${alt}, prima dei lavori`} loading="eager" decoding="async" width="1600" height="1000" />
-  <div class="ba__after"><img src={dopo} alt={`${alt}, dopo i lavori`} loading="eager" decoding="async" width="1600" height="1000" /></div>
-  <span class="ba__lab ba__lab--a">Prima</span>
+<div class="ba" data-ba data-scrub={scrub ? '' : undefined} style={ratio ? `aspect-ratio:${ratio}` : undefined}>
+  <Pic src={prima} alt={`${alt}, ${stage === 'Prima' ? 'prima dei lavori' : 'lavori in corso'}`} sizes={sizes} />
+  <div class="ba__after"><Pic src={dopo} alt={`${alt}, dopo i lavori`} sizes={sizes} /></div>
+  <span class="ba__lab ba__lab--a">{stage}</span>
   <span class="ba__lab ba__lab--b">Dopo</span>
   <span class="ba__line"></span>
   <button class="ba__knob" type="button" role="slider" aria-label="Sposta per confrontare prima e dopo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">⟷</button>

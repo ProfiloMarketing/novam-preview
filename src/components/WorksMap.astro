@@ -1,7 +1,9 @@
 ---
-import { lavori } from '../data/lavori';
+import { getImage } from 'astro:assets';
+import { lavori, jobPic } from '../data/lavori';
+import { u } from '../lib/url';
 import { hv } from '../lib/txt';
-const pins = lavori.filter((l) => l.lat != null).map((l) => ({ slug: l.slug, name: l.name, zone: l.zone, lat: l.lat, lng: l.lng, cover: l.cover }));
+const pins = await Promise.all(lavori.filter((l) => l.lat != null).map(async (l) => ({ slug: l.slug, name: l.name, zone: l.zone, lat: l.lat, lng: l.lng, url: u(`/cantieri/${l.slug}/`), cover: (await getImage({ src: jobPic(l, l.cover), width: 440, format: 'webp' })).src })));
 ---
 <div class="wmap" data-wmap data-pins={JSON.stringify(pins)}>
   <div class="wmap__map" data-wmap-canvas role="region" aria-label="Mappa dei cantieri consegnati a Torino">

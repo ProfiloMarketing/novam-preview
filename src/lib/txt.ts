@@ -2,9 +2,11 @@ import { isPreview } from './url';
 import { exampleFor } from '../data/examples';
 // Turns copy strings into safe HTML: **bold**, and [PLACEHOLDER] -> highlighted <mark> so the client
 // sees at a glance what still needs real data. "[DA CONFERMARE...]" becomes a small "da confermare" tag.
-// LIVE BUILDS (not preview, 2026-11-13, Denis: leave out what we don't have yet): every sentence that still holds a
+// LIVE BUILDS (not preview, 2026-11-13: leave out what we don't have yet): every sentence that still holds a
 // value placeholder like [TELEFONO] is dropped, and "[DA CONFERMARE...]" notes are removed. Preview builds keep
 // the yellow marks so the client sees what is missing.
+// "[SOLO SE CONFERMATO: detail]" marks a claim, not a missing value: yellow note in preview, and in live builds the
+// whole sentence is dropped (it is not a DA CONFERMARE note, so VALUE_PH matches it). Use it for promises.
 const VALUE_PH = /\[(?!DA CONFERMARE)[^\]]+\](?!\()/;
 export const hasPh = (s: string): boolean => VALUE_PH.test(s);
 // a in preview builds or once it has no missing value; b (a version without the missing data) in live builds.
@@ -27,7 +29,7 @@ const gap = (sp: string) => (sp && isPreview ? `<span class="ph-gap">${sp}</span
 export const h = (s: string, hint?: string): string =>
   esc(live(s))
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/(\s?)(\[DA CONFERMARE[^\]]*\])/g, (_m, sp: string, m: string) => `${gap(sp)}<mark class="ph ph--note" title="${m.slice(1, -1)}">da confermare</mark>`)
+    .replace(/(\s?)(\[(?:DA CONFERMARE|SOLO SE CONFERMATO)[^\]]*\])/g, (_m, sp: string, m: string) => `${gap(sp)}<mark class="ph ph--note" title="${m.slice(1, -1)}">da confermare</mark>`)
     .replace(/\[([^\]]+)\]/g, mark(hint));
 // Plain text for meta tags and schema: placeholders and markdown removed.
 export const plain = (s: string): string => live(s).replace(/\s*\[[^\]]*\]/g, '').replace(/\*\*/g, '').replace(/\s{2,}/g, ' ').trim();
@@ -36,7 +38,7 @@ export const plain = (s: string): string => live(s).replace(/\s*\[[^\]]*\]/g, ''
 export const hv = (s: string, hint?: string): string =>
   esc(live(s))
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/(\s?)\[DA CONFERMARE([^\]]*)\]/g, (_m, sp: string, d: string) => `${gap(sp)}<mark class="ph ph--note">da confermare${d.trim().startsWith(':') ? d.trim().replace(/^:\s*/, ': ') : d.trim() ? ` ${d.trim()}` : ''}</mark>`)
+    .replace(/(\s?)\[(?:DA CONFERMARE|SOLO SE CONFERMATO)([^\]]*)\]/g, (_m, sp: string, d: string) => `${gap(sp)}<mark class="ph ph--note">da confermare${d.trim().startsWith(':') ? d.trim().replace(/^:\s*/, ': ') : d.trim() ? ` ${d.trim()}` : ''}</mark>`)
     .replace(/\[([^\]]+)\]/g, mark(hint));
 // Text for llms.txt / llms-full.txt. Returns null when the string still holds a value placeholder like [TELEFONO]
 // or [EMAIL] (the caller leaves that item out). "[DA CONFERMARE...]" notes are kept: they mark a stated fact the

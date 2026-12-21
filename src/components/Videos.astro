@@ -1,0 +1,14 @@
+---
+// The bridge to Novam's social: the same people, only the technical subjects, in the site's sober voice.
+import { video, videoUrl } from '../data/video';
+---
+<ol class="vid">
+  {video.map((v, i) => (
+    <li><a href={videoUrl(v.id)} target="_blank" rel="noopener">
+      <span class="mono vid__n">{String(i + 1).padStart(2, '0')} · {v.topic}</span>
+      <h3>{v.title}</h3>
+      <p>{v.text}</p>
+      <span class="vid__f"><span class="mono">{v.views}</span><span>Guarda il video <span aria-hidden="true">↗</span></span></span>
+    </a></li>
+  ))}
+</ol>

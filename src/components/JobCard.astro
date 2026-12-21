@@ -1,0 +1,15 @@
+---
+import { jobPic, type Lavoro } from '../data/lavori';
+import { hv } from '../lib/txt';
+import { u } from '../lib/url';
+import Pic from './Pic.astro';
+interface Props { job: Lavoro }
+const { job } = Astro.props;
+---
+<a class="card" href={u(`/cantieri/${job.slug}/`)}>
+  <div class="card__fig">
+    <div class="card__img"><Pic src={jobPic(job, job.cover)} alt={`${job.name}: ${job.title.toLowerCase()}`} sizes="(max-width: 860px) 100vw, 66vw" /><span class="card__go" aria-hidden="true">→</span></div>
+    <div class="card__meta"><h3>{job.name}</h3><span set:html={hv(job.zone)} /></div>
+    <p class="card__t">{job.title}</p>
+  </div>
+</a>

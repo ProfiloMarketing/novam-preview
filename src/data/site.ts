@@ -16,15 +16,16 @@ export const site = {
   vat: '13161720019',
   title: 'Ristrutturazione appartamenti Torino chiavi in mano | Novam',
   description:
-    'Ristrutturiamo appartamenti a Torino e provincia con un solo referente e il cronoprogramma scritto prima di iniziare. Prezzi al m² pubblicati sul sito.',
-  sinceYear: '1997', // Lino's experience: "presenti nel settore dal 1997" (their footer and landing). The company Stabile Srl is newer.
-  founder: 'Lino', // "Lino - Fondatore Novam" on the March 2026 landing; contract: Pasqualino Pietrocola, Amministratore Unico
+    'Ristrutturazioni complete di appartamenti a Torino e provincia: studio tecnico, un solo referente, cronoprogramma scritto e prezzi al m² pubblici.',
+  sinceYear: '1997', // "presenti nel settore dal 1997" (their footer). Not clear if it means the founder or the company: ask Novam.
+  founder: 'Lino', // "Lino - Fondatore Novam" on the March 2026 landing
   rea: 'TO-1343890 [DA CONFERMARE]', // from the team's research file, not checked against the visura yet
   capital: '[CAPITALE SOCIALE]',
   companySince: 'dicembre 2024 [DA CONFERMARE]',
   area: 'Torino e provincia',
 
-  street: 'Via Frejus 41/B', // footer says 41 B, copyright line says 41 A: confirm which one is the office
+  street: 'Via Frejus 41/B', // office, as on their contacts page
+  legalStreet: 'Via Frejus 41/A', // registered office, as in the contract and in their copyright line
   postalCode: '10139',
   locality: 'Torino',
   region: 'TO',
@@ -49,6 +50,9 @@ export const site = {
     'https://www.facebook.com/novamristrutturazioni/',
   ],
   ogImage: '/og.jpg',
+  privacyUrl: 'https://novamristrutturazioni.it/privacy-cookie-policy/', // their current policy: replace with ours at launch
+  // Where the lead form sends (CRM webhook). Empty = the form sends nothing: live builds stop on purpose (LeadForm.astro).
+  formEndpoint: '',
 };
 
 export const filled = (v: unknown): boolean => typeof v === 'string' ? v.trim() !== '' && !/^\[.*\]$/.test(v.trim()) : v != null;

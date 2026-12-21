@@ -1,6 +1,6 @@
 # Regole per chi lavora su questa anteprima (Claude, Gemini/Antigravity, Codex)
 
-Anteprima della nuova home di Novam Ristrutturazioni (Stabile Srl, Torino). Un push su `main` pubblica in circa un minuto su https://dentistici-hub.github.io/novam-preview/ (noindex). Ci lavorano più agenti insieme: queste regole evitano di sovrascriversi a vicenda.
+Anteprima del nuovo sito di Novam Ristrutturazioni (Stabile Srl, Torino). Un push su `main` pubblica in circa un minuto su https://dentistici-hub.github.io/novam-preview/ (noindex). Ci lavorano più agenti insieme: queste regole evitano di sovrascriversi a vicenda.
 
 ## Lavorare in due sugli stessi file
 
@@ -18,7 +18,15 @@ Anteprima della nuova home di Novam Ristrutturazioni (Stabile Srl, Torino). Un p
 - Testi in italiano, chiari e concreti: niente trattini lunghi, niente "non X ma Y", niente numeri o recensioni inventati.
 - Niente tecnologie che Novam non usa (es. "scansione LiDAR", "telecamera live 4G") presentate come servizio.
 
+## Tono (deciso dal team, 2026-12-21)
+
+Il sito parla da studio di progettazione: serio e tecnico. Dei video di Novam si usano solo quelli tecnici (`src/data/video.ts`).
+
+Una promessa non confermata si scrive con `[SOLO SE CONFERMATO: dettaglio]`: nella build pubblica cade tutta la frase. `[DA CONFERMARE: ...]` toglie solo la nota e lascia la frase.
+
 ## Tecnica
+
+- Stili delle pagine interne e correzioni in `src/styles/pages.css`, caricato dopo `global.css`.
 
 - Il testo sta nell'HTML (Astro, statico): niente contenuti che compaiono solo via JS, niente preloader che copre la pagina. Ogni stato iniziale animato vale solo con `.js` e `prefers-reduced-motion: no-preference`.
 - Font ospitati da noi (`@fontsource`), niente Google Fonts o CDN esterni per CSS/JS.

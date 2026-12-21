@@ -1,4 +1,4 @@
-// Novam's four packages, from their public price list on their own server:
+// Novam's four packages, from their 2025 price list PDF (their site gives it in exchange for an email: Novam must agree to publish it):
 // https://novamristrutturazioni.it/wp-content/uploads/2025/10/Listino-Ristrutturazioni-Novam.pdf (read 2026-12-18).
 // VAT is not stated in the PDF: shown as "[DA CONFERMARE]" on the page until Novam says.
 export interface Pack { id: string; name: string; perM2: number; items: string[] }
@@ -13,7 +13,7 @@ type Cell = boolean | string;
 export interface Row { label: string; v: [Cell, Cell, Cell, Cell] }
 export const groups: { name: string; rows: Row[] }[] = [
   { name: 'Progetto e pratiche', rows: [
-    { label: 'Progetto e pratica edilizia', v: [true, true, true, true] },
+    { label: 'Progetto e/o pratica edilizia', v: [true, true, true, true] },
     { label: 'Progetti a scelta', v: [false, false, '3', '3'] },
     { label: 'Render dimostrativo', v: [false, false, false, true] },
     { label: 'Architetto dedicato', v: [false, false, false, true] },
@@ -46,4 +46,4 @@ export const groups: { name: string; rows: Row[] }[] = [
     { label: 'Pulizia', v: ['Fine cantiere', 'Fine cantiere', 'Professionale', 'Professionale'] },
   ] },
 ];
-export const eur = (n: number) => n.toLocaleString('it-IT', { maximumFractionDigits: 0 });
+export const eur = (n: number) => n.toLocaleString('it-IT', { maximumFractionDigits: 0, useGrouping: 'always' });

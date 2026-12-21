@@ -1,38 +1,39 @@
 ---
 // "Le fasi del cantiere": one section instead of three (Metodo, Pagamenti a fase verificata, Diario di cantiere).
 // For each phase: what happens, what the client sees on the phone, what is checked before that payment.
-// Checklists and payment placeholders come from Gemini's SalPayments.astro, phone messages from Diary.astro.
-// Unconfirmed practices carry DA CONFERMARE; rata percentages are placeholders ([SAL n] in examples.ts).
-import { hv } from '../lib/txt';
+// The phone (site diary, sample messages) shows only in preview: Novam has not confirmed it sends these updates.
+import { hv, hasPh } from '../lib/txt';
+import { isPreview } from '../lib/url';
 import { pic } from '../data/lavori';
+import Pic from './Pic.astro';
 
 const phases = [
   {
-    t: 'Progetto e pratiche', pct: '[SAL 1]', img: undefined,
+    t: 'Progetto e pratiche', pct: '[% DA NOVAM]', img: undefined,
     d: 'Sopralluogo, rilievo, bozza di progetto e preventivo sono gratuiti. Firmato il preventivo, lo studio tecnico presenta le pratiche e si apre il cantiere.',
     msg: 'Pratica presentata. Lunedì allestiamo il cantiere: ti mando il cronoprogramma con le date di ogni fase.',
-    checks: ['Pratica edilizia presentata dallo studio tecnico interno', 'Cronoprogramma con le date di ogni fase consegnato', 'Scale e ascensore del condominio protetti [DA CONFERMARE: protezione standard delle parti comuni]'],
+    checks: ['Pratica edilizia presentata dallo studio tecnico interno', 'Cronoprogramma con le date di ogni fase consegnato', 'Scale e ascensore del condominio protetti'],
   },
   {
-    t: 'Demolizioni e impianti', pct: '[SAL 2]', img: pic('via-saorgio-camera-prima.webp'),
+    t: 'Demolizioni e impianti', pct: '[% DA NOVAM]', img: pic('bruino/zona-giorno-prima'),
     d: 'Demolizioni e smaltimenti, poi impianto elettrico e idraulico nuovi, con le tracce ancora aperte.',
     msg: 'Demolizioni finite e macerie smaltite. Ti mando le foto delle linee prima di chiudere le tracce.',
-    checks: ['Demolizioni e smaltimento macerie completati', 'Linee elettriche e predisposizione clima posate', 'Prova di tenuta e foto delle tracce inviate al cliente [DA CONFERMARE]'],
+    checks: ['Demolizioni e smaltimento macerie completati', 'Linee elettriche e predisposizione clima posate', 'Prova di tenuta e foto delle tracce inviate al cliente [SOLO SE CONFERMATO]'],
   },
   {
-    t: 'Massetti e rivestimenti', pct: '[SAL 3]', img: pic('4.1-camera-via-sanremo-prima.webp'),
+    t: 'Massetti e rivestimenti', pct: '[% DA NOVAM]', img: pic('via-guido-reni/bagno-prima'),
     d: 'Massetti rifatti, poi pavimenti e rivestimenti di bagni e cucina secondo il pacchetto scelto.',
     msg: 'Massetti gettati. Servono alcuni giorni di asciugatura prima dei pavimenti, è già nel cronoprogramma.',
-    checks: ['Massetti rifatti e quote dei pavimenti verificate', 'Ceramiche e maioliche posate secondo il pacchetto', 'Guaina impermeabile nei bagni prima della posa [DA CONFERMARE]'],
+    checks: ['Massetti rifatti e quote dei pavimenti verificate', 'Ceramiche e maioliche posate secondo il pacchetto', 'Guaina impermeabile nei bagni prima della posa [SOLO SE CONFERMATO]'],
   },
   {
-    t: 'Infissi e finiture', pct: '[SAL 4]', img: pic('6-cucina-angolo-cottura-e-finestra-dopo.jpg'),
+    t: 'Infissi e finiture', pct: '[% DA NOVAM]', img: pic('via-buenos-aires/camera-dopo'),
     d: 'Infissi esterni e portoncino (dal pacchetto Full), porte interne, sanitari, tinteggiatura.',
     msg: 'Cucina pronta per il montaggio. Giovedì porte interne, venerdì tinteggiatura.',
     checks: ['Infissi esterni e portoncino blindato installati (da Full in su)', 'Porte interne, sanitari e rubinetterie montati', 'Decorazioni e tinteggiature completate'],
   },
   {
-    t: 'Consegna', pct: '[SAL 5]', img: pic('via-saorgio-camera-dopo.webp'),
+    t: 'Consegna', pct: '[% DA NOVAM]', img: pic('via-ortigara/zona-giorno-dopo'),
     d: 'Pulizia, controllo finale con Lino, chiavi e documenti.',
     msg: 'Casa pronta. Ti consegno chiavi, dichiarazioni di conformità e documenti per la detrazione.',
     checks: ['Pulizia fine cantiere completata', 'Dichiarazioni di conformità degli impianti (D.M. 37/08)', 'Documenti di pratiche, catasto, APE e detrazione fiscale'],
@@ -40,7 +41,7 @@ const phases = [
 ];
 const pctOf = (i: number) => `${Math.round(((i + 1) / phases.length) * 100)}%`;
 ---
-<div class="fz" data-fz>
+<div class:list={['fz', !isPreview && 'fz--nophone']} data-fz>
   <ol class="fz__list" role="tablist" aria-label="Fasi del cantiere">
     {phases.map((p, i) => (
       <li>
@@ -55,7 +56,7 @@ const pctOf = (i: number) => `${Math.round(((i + 1) / phases.length) * 100)}%`;
   </ol>
 
   <div class="fz__stage">
-    <div class="phone" aria-live="polite">
+    {isPreview && <div class="phone" aria-live="polite">
       <div class="phone__notch"></div>
       <div class="phone__scr">
         <div class="phone__top"><span>Diario di cantiere</span><span class="mono" data-fz-pct>{pctOf(0)}</span></div>
@@ -63,7 +64,7 @@ const pctOf = (i: number) => `${Math.round(((i + 1) / phases.length) * 100)}%`;
         {phases.map((p, i) => (
           <div class="phone__pane" data-fz-pane={i} hidden={i !== 0}>
             <div class="phone__img">
-              {p.img ? <img src={p.img} alt="" loading="lazy" decoding="async" /> : (
+              {p.img ? <Pic src={p.img} alt="" sizes="300px" /> : (
                 <svg viewBox="0 0 100 70" aria-hidden="true"><rect width="100" height="70" fill="#fbf9f5"/><path d="M12 10h76v50H12zM12 34h34M58 34h30M50 10v18M50 40v20M70 34v26" fill="none" stroke="#141414" stroke-width="1.2"/><path d="M12 64h76" stroke="#e2343b" stroke-width=".8"/></svg>
               )}
               <span class="phone__phase">Fase {i + 1} · {p.t}</span>
@@ -72,22 +73,23 @@ const pctOf = (i: number) => `${Math.round(((i + 1) / phases.length) * 100)}%`;
           </div>
         ))}
       </div>
-    </div>
+    </div>}
 
     <div class="fz__card">
-      <p class="cfg__lab">Prima di questa rata si controlla</p>
+      <p class="cfg__lab">Cosa si controlla prima di proseguire</p>
       {phases.map((p, i) => (
         <div data-fz-check={i} hidden={i !== 0}>
-          <ul class="fz__checks">{p.checks.map((c) => <li set:html={hv(c)} />)}</ul>
+          <ul class="fz__checks">{p.checks.filter((c) => isPreview || !hasPh(c)).map((c) => <li set:html={hv(c)} />)}</ul>
         </div>
       ))}
-      <p class="fz__note muted" set:html={hv('Aggiornamenti ogni settimana sul telefono, con foto e cronoprogramma condiviso. [DA CONFERMARE: cosa manda Novam oggi, se si paga per fasi e con quali rate]')} />
+      <p class="fz__note muted" set:html={hv('[SOLO SE CONFERMATO: aggiornamenti settimanali sul telefono, con messaggi di questo tipo, e pagamento a fasi]')} />
     </div>
   </div>
 </div>
 
 <style is:global>
   .fz { display: grid; grid-template-columns: 1.1fr auto .9fr; gap: clamp(1.5rem, 3vw, 3rem); align-items: center; }
+  .fz--nophone { grid-template-columns: 1.2fr .8fr; }
   .fz__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
   .fz__btn { width: 100%; display: grid; grid-template-columns: 2.4rem 1fr auto; gap: .2rem 1rem; align-items: baseline; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 1rem 0; cursor: pointer; color: var(--mute); transition: color .3s; position: relative; }
   .fz__btn strong { font-size: clamp(1.1rem, 1rem + .6vw, 1.5rem); font-weight: 650; font-variation-settings: 'wdth' 82; display: block; }

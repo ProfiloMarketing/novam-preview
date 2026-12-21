@@ -1,8 +1,9 @@
 ---
 import type { Faq } from '../lib/schema';
-import { hv } from '../lib/txt';
+import { hv, live } from '../lib/txt';
 interface Props { items: Faq[] }
-const { items } = Astro.props;
+// Live builds: a question whose whole answer is still missing is not shown.
+const items = Astro.props.items.filter((f) => live(f.a) !== '');
 ---
 <div class="faq">
   {items.map((f, i) => (

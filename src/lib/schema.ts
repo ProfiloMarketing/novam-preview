@@ -38,7 +38,7 @@ function business() {
     hasMap: site.gbpUrl,
     sameAs: [site.gbpUrl, ...site.sameAs],
   };
-  if (/^\d{4}$/.test(site.sinceYear)) b.foundingDate = site.sinceYear;
+  // No foundingDate: "dal 1997" is not confirmed as the company's founding year.
   return b;
 }
 

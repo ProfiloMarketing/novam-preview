@@ -2,6 +2,7 @@
 import { site } from '../data/site';
 import { hv } from '../lib/txt';
 import { lavori } from '../data/lavori';
+import { u } from '../lib/url';
 ---
 <footer class="ftr">
   <div class="wrap">
@@ -16,11 +17,12 @@ import { lavori } from '../data/lavori';
           <li><a href={site.gbpUrl} rel="noopener">Recensioni Google</a></li>
         </ul>
       </div>
-      <div><h3>Cantieri</h3><ul>{lavori.slice(0, 6).map((l) => <li>{l.name}</li>)}</ul></div>
+      <div><h3>Cantieri</h3><ul>{lavori.map((l) => <li><a href={u(`/cantieri/${l.slug}/`)}>{l.name}</a></li>)}</ul></div>
       <div><h3>Seguici</h3><ul><li><a href={site.sameAs[0]} rel="noopener">Instagram</a></li><li><a href={site.sameAs[1]} rel="noopener">Facebook</a></li></ul></div>
     </div>
     <div class="ftr__legal">
-      <p set:html={hv(`${site.brandLong} è un marchio di ${site.legalName}, ${site.street}, ${site.postalCode} ${site.locality}. P.IVA ${site.vat} · REA ${site.rea} · Capitale sociale ${site.capital} · Società costituita a ${site.companySince}; Lino lavora nelle ristrutturazioni dal ${site.sinceYear}.`)} />
+      <p set:html={hv(`${site.brandLong} è un marchio di ${site.legalName}, sede legale ${site.legalStreet}, ${site.postalCode} ${site.locality}. P.IVA ${site.vat} · REA ${site.rea} · Capitale sociale ${site.capital} · Società costituita a ${site.companySince}. Nel settore dal ${site.sinceYear} [DA CONFERMARE: a chi si riferisce].`)} />
+      <p><a href={site.privacyUrl} rel="noopener">Privacy e cookie</a></p>
       <p>Sito di <a href="https://www.profilomarketing.it/">Profilo Marketing</a></p>
     </div>
   </div>

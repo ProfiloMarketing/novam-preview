@@ -1,0 +1,21 @@
+---
+// The four packages at a glance. Prices and items from the 2025 price list (src/data/prices.ts).
+import { packs, eur } from '../data/prices';
+import { u } from '../lib/url';
+const adds: Record<string, string> = {
+  smart: 'Demolizioni, massetti, impianto elettrico e idraulico nuovi, posa e tinteggiatura. Ceramiche, sanitari e infissi non sono compresi.',
+  full: 'Aggiunge ceramiche, sanitari, infissi in PVC, porte interne e portoncino blindato classe 3.',
+  excellent: 'Aggiunge tre progetti a scelta, controsoffitti, domotica, climatizzazione a split e infissi in alluminio.',
+  royal: 'Aggiunge architetto dedicato e render, clima canalizzato, antifurto, infissi in legno/alluminio.',
+};
+---
+<div class="pk">
+  {packs.map((p) => (
+    <a class="pk__c" href={u('/quanto-costa-ristrutturare-casa-torino/#pacchetti')}>
+      <span class="pk__n">{p.name}</span>
+      <span class="pk__p">{eur(p.perM2)}<small>€/m²</small></span>
+      <p>{adds[p.id]}</p>
+      <span class="pk__e mono">80 m² → {eur(p.perM2 * 80)} €</span>
+    </a>
+  ))}
+</div>

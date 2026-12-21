@@ -4,11 +4,11 @@
 import { hv } from '../lib/txt';
 import { pic } from '../data/lavori';
 const phases = [
-  { n: 'Demolizioni', p: 15, img: pic('via-saorgio-camera-prima.webp'), msg: 'Demolizioni finite, macerie smaltite. Lunedì arrivano elettricista e idraulico.', check: 'Parti comuni protette', next: 'Tracce per gli impianti' },
+  { n: 'Demolizioni', p: 15, img: pic('via-saorgio/camera-prima').src, msg: 'Demolizioni finite, macerie smaltite. Lunedì arrivano elettricista e idraulico.', check: 'Parti comuni protette', next: 'Tracce per gli impianti' },
   { n: 'Impianti', p: 40, img: undefined, msg: 'Tracce chiuse solo dopo la prova dell’impianto idraulico. Ti mando le foto delle linee prima della chiusura.', check: 'Impianti fotografati prima di chiudere', next: 'Massetti' },
-  { n: 'Massetti', p: 60, img: pic('4.1-camera-via-sanremo-prima.webp'), msg: 'Massetti gettati. Servono alcuni giorni di asciugatura prima dei pavimenti, è già nel cronoprogramma.', check: 'Quote dei pavimenti verificate', next: 'Posa pavimenti e rivestimenti' },
-  { n: 'Finiture', p: 85, img: pic('6-cucina-angolo-cottura-e-finestra-dopo.jpg'), msg: 'Cucina pronta per il montaggio. Giovedì porte interne, venerdì tinteggiatura.', check: 'Finiture come da capitolato', next: 'Pulizia e collaudo' },
-  { n: 'Consegna', p: 100, img: pic('via-saorgio-camera-dopo.webp'), msg: 'Casa pronta. Ti consegno chiavi, dichiarazioni di conformità e documenti per la detrazione.', check: 'Documenti consegnati', next: 'Assistenza dopo i lavori' },
+  { n: 'Massetti', p: 60, img: pic('via-sanremo/camera-prima').src, msg: 'Massetti gettati. Servono alcuni giorni di asciugatura prima dei pavimenti, è già nel cronoprogramma.', check: 'Quote dei pavimenti verificate', next: 'Posa pavimenti e rivestimenti' },
+  { n: 'Finiture', p: 85, img: pic('via-sanremo/cucina-dopo').src, msg: 'Cucina pronta per il montaggio. Giovedì porte interne, venerdì tinteggiatura.', check: 'Finiture come da capitolato', next: 'Pulizia e collaudo' },
+  { n: 'Consegna', p: 100, img: pic('via-saorgio/camera-dopo').src, msg: 'Casa pronta. Ti consegno chiavi, dichiarazioni di conformità e documenti per la detrazione.', check: 'Documenti consegnati', next: 'Assistenza dopo i lavori' },
 ];
 ---
 <div class="diary" data-diary>
