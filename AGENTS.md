@@ -26,7 +26,7 @@ Una promessa non confermata si scrive con `[SOLO SE CONFERMATO: dettaglio]`: nel
 
 ## Tecnica
 
-- Home: `Stage.astro` (testi) + `src/scripts/stage.js` (modello 3D, Three.js, caricato dopo il testo; senza WebGL resta l'immagine `modello-80mq.webp`), `Weeks.astro`, `WorkIndex.astro`. Niente slider prima/dopo: le coppie di foto stanno affiancate (`Diptych.astro`).
+- Home: `Stage.astro` (testi) + `src/scripts/stage/` (modello 3D, Three.js: le misure stanno solo in `plan.js`, i criteri e le fonti in `docs/criteri-impianti.md`; caricato dopo il testo; senza WebGL resta l'immagine `modello-80mq.webp`), `Weeks.astro`, `WorkIndex.astro`. Niente slider prima/dopo: le coppie di foto stanno affiancate (`Diptych.astro`).
 - Stili delle pagine interne e correzioni in `src/styles/pages.css`, caricato dopo `global.css`.
 
 - Il testo sta nell'HTML (Astro, statico): niente contenuti che compaiono solo via JS, niente preloader che copre la pagina. Ogni stato iniziale animato vale solo con `.js` e `prefers-reduced-motion: no-preference`.
