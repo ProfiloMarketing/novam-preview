@@ -4,7 +4,7 @@ import { MeshPhysicalMaterial } from 'three';
 import { box, merge } from './kit.js';
 import { FF, WALLS } from './plan.js';
 
-export const NODE_PARTS = { muro: 0, controtelaio: 0.62, interno: 1.02, intermedio: 1.27, esterno: 1.52, telaio: 1.98, ante: 2.42, vetri: 2.86 };
+export const NODE_PARTS = { muro: 0, controtelaio: 0.62, interno: 1.02, intermedio: 1.27, esterno: 1.52, telaio: 1.98, ante: 2.42, vetri: 2.86, porte: 0 };
 export function buildNode(L) {
   const [a, b, , sill, head] = WALLS[1].op[0], y0 = FF + sill, hh = head - sill, zi = 7.75;
   const ring = (o, t, z, d, i = 0) => { const x0 = a + i - o, x1 = b - i + o, yb = y0 + i - o, yt = y0 + hh - i + o; return merge([box(x0, z, x1 - x0, d, t, yb), box(x0, z, x1 - x0, d, t, yt - t), box(x0, z, t, d, yt - yb - 2 * t, yb + t), box(x1 - t, z, t, d, yt - yb - 2 * t, yb + t)]); };
@@ -22,6 +22,15 @@ export function buildNode(L) {
   const S = [[a + 0.117, mid - 0.003], [mid + 0.003, b - 0.117]]; add('ante', merge(S.map(([p, q]) => sash(p, q, zi + 0.12, 0.052))), M('ante', 'm', wood)); add('ante', merge(S.map(([p, q]) => sash(p, q, zi + 0.172, 0.026))), M('ante', 'a', alu)); add('ante', merge([box(mid + 0.03, zi + 0.08, 0.02, 0.04, 0.03, yb + yh / 2), box(mid + 0.03, zi + 0.07, 0.02, 0.018, 0.12, yb + yh / 2 - 0.1)]), M('ante', 'h', { color: 0xb9bdc2, roughness: 0.3, metalness: 0.8 }));
   const g = M('vetri', 'g', { color: 0xbfe3f0, roughness: 0.05, transparent: true, opacity: 0.3, depthWrite: false }, MeshPhysicalMaterial), sp = M('vetri', 's', { color: 0x2b2b2e, roughness: 0.6 }), panes = [], spacers = [];
   S.forEach(([p, q]) => { const x0 = p + 0.055, w = q - p - 0.11, y = yb + 0.055, h = yh - 0.11; panes.push(box(x0, zi + 0.135, w, 0.004, h, y), box(x0, zi + 0.155, w, 0.004, h, y)); spacers.push(box(x0, zi + 0.139, w, 0.016, 0.012, y), box(x0, zi + 0.139, w, 0.016, 0.012, y + h - 0.012), box(x0, zi + 0.139, 0.012, 0.016, h, y), box(x0 + w - 0.012, zi + 0.139, 0.012, 0.016, h, y)); });
+  // interior door with a glass insert and armoured entrance door with electronic lock and viewer, standing free
+  const door = (x, z, w, h, skin, extra) => { const F = FF, dark = M('porte', 'd', { color: 0x26262a, roughness: 0.45, metalness: 0.4 }); add('porte', merge([box(x - 0.08, z, 0.08, 0.14, h + 0.08, F), box(x + w, z, 0.08, 0.14, h + 0.08, F), box(x, z, w, 0.14, 0.08, F + h)]), extra.frame || dark); extra.leaf(x, z + 0.05, w, h, F, skin, dark); };
+  door(6.75, 8.3, 0.9, 2.1, M('porte', 'l', { color: 0xf2eee6, roughness: 0.35 }), { frame: M('porte', 'lf', { color: 0xf2eee6, roughness: 0.4 }), leaf: (x, z, w, h, F, skin, dark) => {
+    add('porte', merge([box(x, z, 0.3, 0.05, h, F), box(x + 0.62, z, w - 0.62, 0.05, h, F), box(x + 0.3, z, 0.32, 0.05, 0.22, F), box(x + 0.3, z, 0.32, 0.05, 0.22, F + h - 0.22)]), skin); add('porte', box(x + 0.3, z + 0.02, 0.32, 0.012, h - 0.44, F + 0.22), M('porte', 'g', { color: 0xcfe9f2, roughness: 0.25, transparent: true, opacity: 0.45, depthWrite: false }, MeshPhysicalMaterial), { cast: false });
+    add('porte', merge([box(x + 0.79, z + 0.05, 0.03, 0.05, 0.03, F + 1.02), box(x + 0.7, z + 0.09, 0.12, 0.02, 0.025, F + 1.02)]), dark); } });
+  door(8.35, 8.3, 0.95, 2.15, M('porte', 'b', { color: 0x7a4a2c, roughness: 0.55 }), { leaf: (x, z, w, h, F, skin, dark) => {
+    add('porte', merge([0, 1, 2, 3, 4].map((k) => box(x + 0.004, z, w - 0.008, 0.09, h / 5 - 0.012, F + (k * h) / 5))), skin); add('porte', box(x, z - 0.01, w, 0.09, h, F), dark);
+    add('porte', merge([box(x + w - 0.13, z + 0.09, 0.05, 0.06, 0.62, F + 0.8, 0.01), box(x + w - 0.2, z + 0.09, 0.14, 0.014, 0.2, F + 1.5, 0.004)]), M('porte', 's', { color: 0xc3c7cc, roughness: 0.28, metalness: 0.8 }));
+    add('porte', merge([box(x + w - 0.185, z + 0.102, 0.11, 0.006, 0.12, F + 1.56), box(x + w / 2 - 0.05, z + 0.09, 0.1, 0.008, 0.07, F + 1.6)]), M('porte', 'k', { color: 0x7fd4ff, emissive: 0x4fb8ff, emissiveIntensity: 1.8 }), { cast: false }); } });
   add('vetri', merge(panes), g, { cast: false, receive: false }); add('vetri', merge(spacers), sp);
 }
 export const setNode = (L, e) => Object.entries(NODE_PARTS).forEach(([k, z]) => { L.map[`n-${k}`].group.position.z = z * e; });

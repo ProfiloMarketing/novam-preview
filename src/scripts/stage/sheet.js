@@ -74,10 +74,9 @@ export function createSheet(root) {
   const dims = (st, at, X) => { for (let i = 0; i < st.length - 1; i++) { const len = st[i + 1] - st[i], m = (st[i] + st[i + 1]) / 2; if (len < 0.25) continue; const s = n1(len, 2); if (X) text(s, m, at - 0.15, len < 0.5 ? 0.12 : 0.17, { color: red }); else text(s, at - 0.15, m, len < 0.5 ? 0.12 : 0.17, { color: red, rot: -Math.PI / 2 }); } };
   dims([0, 1.2, 2.8, 6.4, 7.8, 10], -0.62, true); dims([0, 10], -1.05, true); dims([0, 0.3, 3.9, 4, 7.75, 8.05], -0.62, false); dims([0, 8.05], -1.05, false); dims([0.3, 4.05, 4.15, 5.85, 5.95, 9.7], 8.95, true);
   const tx = 11.25, te = S.x1 - 0.53, left = { align: 'left' }, right = { align: 'right' };
-  text('Superfici', tx, -0.62, 0.3, { font: sans, align: 'left' }); text('m²', te - 0.72, -0.12, 0.14, right); text('finestre', te, -0.12, 0.14, right);
-  ROOMS.forEach((r, i) => { const y = 0.36 + i * 0.52; text(r.name, tx, y, 0.165, { font: '500 {}px "Archivo Variable", Archivo, sans-serif', align: 'left' }); text(n1(r.area), te - 0.72, y, 0.18, right); text(r.rai ? `1/${n1(1 / r.rai)}` : '–', te, y, 0.18, right); });
-  text('Netta', tx, 0.36 + 5 * 0.52, 0.18, { font: sans, align: 'left' }); text(n1(NET), te - 0.72, 0.36 + 5 * 0.52, 0.18, right); text('Lorda', tx, 0.36 + 6 * 0.52, 0.18, { font: sans, align: 'left' }); text(n1(GROSS), te - 0.72, 0.36 + 6 * 0.52, 0.18, right);
-  ['Finestre apribili: minimo 1/8', 'Camera doppia: minimo 14 m²', 'Altezza 2,70 m, disimpegno 2,40'].forEach((s, i) => text(s, tx, 4.35 + i * 0.33, 0.135, left));
+  text('Superfici', tx, -0.62, 0.3, { font: sans, align: 'left' }); text('m²', te, -0.12, 0.14, right);
+  ROOMS.forEach((r, i) => { const y = 0.36 + i * 0.52; text(r.name, tx, y, 0.165, { font: '500 {}px "Archivo Variable", Archivo, sans-serif', align: 'left' }); text(n1(r.area), te, y, 0.18, right); });
+  text('Netta', tx, 0.36 + 5 * 0.52, 0.18, { font: sans, align: 'left' }); text(n1(NET), te, 0.36 + 5 * 0.52, 0.18, right); text('Lorda', tx, 0.36 + 6 * 0.52, 0.18, { font: sans, align: 'left' }); text(n1(GROSS), te, 0.36 + 6 * 0.52, 0.18, right);
   text('Schema tipo', tx, 6.3, 0.34, { font: sans, align: 'left' }); text('Pianta di esempio', tx, 6.8, 0.2, left); text('Misure in metri', tx, 7.15, 0.2, left); text('Scala 1:50', tx, 7.5, 0.2, left);
   text('NOVAM', tx, 8.75, 0.62, { font: '780 {}px "Archivo Variable", Archivo, sans-serif', align: 'left' }); text('Tavola 01', tx, 9.3, 0.2, left);
   const tex = new CanvasTexture(c); tex.colorSpace = SRGBColorSpace; tex.anisotropy = 8;

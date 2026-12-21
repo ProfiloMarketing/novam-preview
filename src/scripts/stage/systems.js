@@ -1,9 +1,9 @@
 // Plumbing, electrical and air conditioning of the model flat, laid out with the criteria in docs/criteri-impianti.md:
 // one supply line per bathroom fixture from an inspectable manifold, wastes falling to the nearest stack, sockets per
 // CEI 64-8 level 1 and none inside the shower zones, short ducts inside the lowered ceiling. No run may touch another.
-import { BufferAttribute, CylinderGeometry, TorusGeometry } from 'three';
+import { BufferAttribute, ConeGeometry, CylinderGeometry, Group, TorusGeometry } from 'three';
 import { box, CX, CZ, flowTex, merge, RUNS, tube } from './kit.js';
-import { BOARD, CIRCUITS, COUNTER, FF, H, KSTACK, LIGHTS, SOCKETS, STACK, SWITCHES, WALL_LIGHT, WATER } from './plan.js';
+import { BOARD, CIRCUITS, COUNTER, FF, H, KSTACK, LIGHTS, SOCKETS, STACK, SWITCHES, WALL_LIGHT, WALLS, WATER } from './plan.js';
 
 const cyl = (x, z, r, h, y, seg = 20) => { const g = new CylinderGeometry(r, r, h, seg); g.translate(x - CX, y + h / 2, z - CZ); return g; };
 const wheel = (x, z, y, r, axis) => { const g = new TorusGeometry(r, r * 0.28, 8, 20); if (axis === 'x') g.rotateY(Math.PI / 2); g.translate(x - CX, y, z - CZ); return g; };
@@ -86,6 +86,8 @@ export function buildSystems(L, flows) {
     notte: [[[bx, bz + 0.05, ha(1.4)], [bx, bz + 0.05, f2], [9.52, 3.7, f2], [5.3, 3.7, f2], [5.3, 4.62, f2], [3.98, 4.62, f2], [3.98, 7.68, f2], [0.36, 7.68, f2], [0.36, 4.95, f2]], [[5.3, 4.62, f2], [6.02, 4.62, f2], [6.02, 7.68, f2], [9.64, 7.68, f2], [9.64, 4.95, f2]], [[5.3, 4.62, f2], [5.3, 5.2, f2], [4.1, 5.26, f2], [4.1, 5.5, f2]], [[5.3, 5.05, f2], [5.76, 5.08, f2]], [[5.3, 5.2, f2], [5.35, 5.2, f2]]],
     luci: [[[bx, bz + 0.1, ha(1.8)], [bx, bz + 0.1, up], [9, 2.25, up], [9, 3.05, up]], [[9, 2.25, up], [6.6, 2.25, up], [5, 2.25, up], [2.2, 2.25, up], [2.2, 2.1, up]], [[5, 2.25, up], [5, 6.25, up], [4.11, 6.25, up], [4.11, 6.25, ha(WALL_LIGHT[2])]], [[2.2, 2.25, up], [2.2, 5.9, up]], [[7.8, 2.25, up], [7.8, 5.9, up]], [[5, 6.25, up], [5, 6.25, low]], [[5, 4.6, up], [5.8, 4.6, up], [5.8, 4.6, low + 0.015], [5.8, 4.3, low + 0.015], [5, 4.3, low + 0.015]]],
   };
+  // shutter motors, alarm sensor and control panel hang on the ceiling runs
+  runs.luci.push([[2.2, 5.9, up], [2.2, 7.9, up], [2.2, 7.9, ha(2.5)]], [[7.8, 5.9, up], [7.8, 7.9, up], [7.8, 7.9, ha(2.5)]], [[2, 2.25, up], [2, 0.15, up], [2, 0.15, ha(2.5)]], [[4.6, 2.25, up], [4.6, 0.34, up], [4.6, 0.34, ha(2.42)]], [[9.73, 2.42, up], [9.73, 3.7, up], [9.73, 3.7, ha(1.5)]]);
   const near = { giorno: 'giorno', ingresso: 'giorno', cucina: 'cucina', cam1: 'notte', cam2: 'notte', dis: 'notte', bagno: 'notte' };
   const wallIn = ([x, z]) => [x <= 0.31 ? 0.27 : x >= 9.69 ? 9.73 : x, z <= 0.31 ? 0.27 : z >= 7.74 ? 7.78 : z];
   Object.entries(SOCKETS).forEach(([k, r]) => r.p.forEach((p) => { const [x, z] = wallIn(p); runs[near[k]].push([[x, z, near[k] === 'giorno' ? f : f2], [x, z, ha(p[2])]]); }));
@@ -101,6 +103,23 @@ export function buildSystems(L, flows) {
   // consumer unit: box, two rows of modules, main switch and two residual current devices picked out
   add('elettrico', box(9.69, 1.93, 0.07, 0.46, 0.42, ha(1.38), 0.01), mat('elettrico', 'board', { color: 0xe9e6df, roughness: 0.5 })); const mods = [], hi = []; for (let r = 0; r < 2; r++) for (let i = 0; i < 10; i++) (r === 1 && [0, 1, 4, 5, 7, 8].includes(i) ? hi : mods).push(box(9.672, 1.965 + i * 0.039, 0.02, 0.034, 0.09, ha(1.45 + r * 0.17), 0.003));
   add('elettrico', merge(mods), mat('elettrico', 'mod', { color: 0xb9b6ae, roughness: 0.5 })); add('elettrico', merge(hi), mat('elettrico', 'rcd', { color: 0xe2343b, roughness: 0.5 }));
+
+  const slat = mat('elettrico', 'slat', { color: 0xd9dde0, roughness: 0.45, metalness: 0.25 }), top = { value: FF + 2.3 };
+  slat.onBeforeCompile = (s) => { // whatever goes above the lintel is rolled up in its box
+    s.uniforms.uTop = top; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vY;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvY = (modelMatrix * vec4(position, 1.)).y;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTop; varying float vY;').replace('#include <color_fragment>', '#include <color_fragment>\nif (vY > uTop) discard;');
+  };
+  L.shutters = [[WALLS[1].op[0], 7.93], [WALLS[1].op[2], 7.93], [WALLS[0].op[0], 0.1]].map(([[p, q, , sill, head], z], i) => {
+    const g = new Group(), n = Math.round((head - sill) / 0.055); L.map.elettrico.group.add(g);
+    add('elettrico', merge(Array.from({ length: n }, (_, k) => box(p + 0.03, z, q - p - 0.06, 0.018, 0.046, ha(sill) + k * 0.055, 0.006))), slat, { cast: false, parent: g });
+    const roll = new CylinderGeometry(0.085, 0.085, q - p - 0.04, 24); roll.rotateZ(Math.PI / 2); roll.translate((p + q) / 2 - CX, ha(head + 0.12), z + 0.01 - CZ); add('elettrico', roll, slat2(), { cast: false }); return { g, run: head - sill, i };
+  });
+  function slat2() { return mat('elettrico', 'roll', { color: 0xaeb4ba, roughness: 0.4, metalness: 0.5 }); }
+  add('elettrico', merge([box(4.55, 0.3, 0.1, 0.09, 0.15, ha(2.3), 0.02)]), face, { cast: false });
+  const beam = new ConeGeometry(1.5, 3.4, 40, 1, true); beam.translate(0, -1.7, 0); beam.rotateX(-0.95); beam.translate(4.6 - CX, ha(2.36), 0.4 - CZ);
+  add('elettrico', beam, mat('elettrico', 'beam', { color: 0xff4038, emissive: 0xff2a20, emissiveIntensity: 0.5, transparent: true, opacity: 0.1, depthWrite: false, side: 2 }), { cast: false, receive: false });
+  add('elettrico', box(9.684, 3.58, 0.016, 0.26, 0.18, ha(1.42), 0.006), mat('elettrico', 'panel', { color: 0x141416, roughness: 0.3 }), { cast: false });
+  add('elettrico', merge([0, 1, 2].flatMap((k) => [0, 1].map((r) => box(9.679, 3.605 + k * 0.073, 0.006, 0.058, 0.058, ha(1.45) + r * 0.07, 0.002)))), mat('elettrico', 'screen', { color: 0x7fd4ff, emissive: 0x4fb8ff, emissiveIntensity: 1.6 }), { cast: false });
 
   /* ================= ducted air conditioning in the 2.40 m ceiling of hall and bathroom ================= */
   L.layer('clima', 0); const cy = FF + H.low, m = cy + 0.15; const zinc = mat('clima', 'z', { color: 0xc9ced4, roughness: 0.34, metalness: 0.7 }), foil = mat('clima', 'foil', { color: 0xdfe3e8, roughness: 0.42, metalness: 0.55 }), unit = mat('clima', 'unit', { color: 0xeeebe4, roughness: 0.5 }), grille = mat('clima', 'gr', { color: 0xbfeaff, emissive: 0x7fd4ff, emissiveIntensity: 0.75, roughness: 0.4 }), ret = mat('clima', 'ret', { color: 0xffd9a8, emissive: 0xffb45e, emissiveIntensity: 0.5, roughness: 0.4 });

@@ -1,6 +1,6 @@
 # Criteri tecnici del modello 3D (home, "Esploso tecnico")
 
-La pagina non scrive misure né norme (scelta del 21/12/2026): il disegno è preciso, il testo dice cosa facciamo.
+I testi della pagina non scrivono misure né norme (scelta del 21/12/2026): il disegno è preciso, il testo dice cosa facciamo. Le uniche misure visibili sono le quote e le superfici sulla tavola iniziale.
 
 Appartamento tipo disegnato per il sito: 80,5 m² lordi, 68,2 netti. Non è un progetto di Novam. Le misure stanno tutte in
 `src/scripts/stage/plan.js`; la build si ferma se una modifica viola uno dei criteri segnati con (controllo).

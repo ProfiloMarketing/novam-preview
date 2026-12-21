@@ -15,7 +15,7 @@ const HOUSE = { muri: 1, infissi: 1, pavimento: 1, angolo: 1, sanitari: 1, arred
 const OPEN = { solaio: -3.4, idrico: -1.7, sottofondo: -0.1, tappeto: 0.9, massetto: 1.8, guaina: 2.7, pavimento: 3.9, angolo: 3.9, sanitari: 3.9, arredi: 3.9, muri: 6.2, infissi: 6.2 };
 const ALL_OPEN = { ...HOUSE, solaio: 1, idrico: 1, sottofondo: 1, tappeto: 1, massetto: 1, guaina: 1 };
 // Step at which each system draws itself, and the order in which the floor layers come down on step 5.
-// ORBIT: steps that keep turning by themselves on a computer (the others look at a detail and only sway).
+// ORBIT: steps that keep turning by themselves on a computer (the others look at a detail and swing about 30 degrees each way).
 const ORBIT = new Set([0, 1, 2, 3, 4, 8]), SOLID = ['muri', 'infissi', 'pavimento', 'angolo', 'arredi', 'sanitari'];
 const GROW = { idrico: 3, elettrico: 4, clima: 6 }, DROP = { sottofondo: 0, tappeto: 1, massetto: 2, guaina: 3, pavimento: 4 };
 const nodes = Object.fromEntries(Object.keys(NODE_PARTS).map((k) => [`n-${k}`, 1]));
@@ -28,7 +28,7 @@ const STATES = [
   st({ a: { elettrico: 1, solaio: 0.2, fili: 0.7, sanitari: 0.16, arredi: 0.14, gusci: 1, muri: 0.07, infissi: 0.3, pavimento: 0.1, angolo: 0.1 }, az: -0.8, el: 0.58, d: 21.5, t: [5, 1, 4.1], lamp: 0, sx: 0.065 }),
   st({ a: { solaio: 1, sottofondo: 1, tappeto: 1, massetto: 1, guaina: 1, pavimento: 1 }, y: { sottofondo: 0.3, tappeto: 0.62, massetto: 0.94, guaina: 1.26, pavimento: 1.62 }, az: -0.62, el: 0.4, d: 14.5, t: [2.7, 0.62, 6.3], lamp: 0, sx: 0.07 }),
   st({ a: { clima: 1, fili: 0.8, sanitari: 0.14, arredi: 0.1, gusci: 1, muri: 0.07, infissi: 0.3, pavimento: 0.1, angolo: 0.1 }, az: -0.27, el: 0.5, d: 13.8, t: [5.45, 1.85, 5.6], lamp: 0, sx: 0.025 }),
-  st({ a: { ...nodes, fili: 0.55, solaio: 0.12 }, az: -0.98, el: 0.2, d: 11.2, t: [2.2, 1.72, 9.15], lamp: 0, sx: 0.055, node: 1 }),
+  st({ a: { ...nodes, fili: 0.55, solaio: 0.12 }, az: -0.9, el: 0.22, d: 14.6, t: [3.35, 1.6, 9.15], lamp: 0, sx: 0.06, node: 1 }),
   st({ az: -0.98, el: 0.66, d: 28, lamp: 1.15, sx: 0.22, sheet: 0.5 }),
 ];
 // Looking straight down at the drawing, before it rises.
@@ -86,12 +86,12 @@ export function createStage(canvas, { reduced = false, onReady } = {}) {
   const place = () => {
     const step = Math.round(prog), live = labels.filter((q) => q.step === step); if (mobile || !live.length) return;
     live.forEach((q) => { const G = L.map[q.layer].group; v.set(q.p[0] - CX, q.p[1] + G.position.y, q.p[2] - CZ + G.position.z).project(camera); q.ax = ((v.x + 1) / 2) * w; q.ay = ((1 - v.y) / 2) * h; });
-    live.sort((a, b) => a.ay - b.ay); const top = 104, bot = h - 46; let y = top; live.forEach((q) => { q.y = Math.max(y, q.ay - q.h / 2); y = q.y + q.h + 14; });
+    live.sort((a, b) => a.ay - b.ay + (Math.abs(a.ay - b.ay) < 26 && a.rank != null && b.rank != null ? (a.rank - b.rank) * 30 : 0)); live.forEach((q, k) => { q.rank = k; }); const top = 104, bot = h - 46; let y = top; live.forEach((q) => { q.y = Math.max(y, q.ay - q.h / 2); y = q.y + q.h + 14; });
     let over = y - 14 - bot; for (let i = live.length - 1; i >= 0 && over > 0; i--) { const lim = i === live.length - 1 ? bot - live[i].h : live[i + 1].y - 14 - live[i].h; if (live[i].y > lim) live[i].y = lim; else break; }
     const x = w - live[0].w - Math.max(56, w * 0.045);
     // labels glide when two of them change order while the model turns
-    live.forEach((q) => { const t = performance.now(), gone = !q.t || t - q.t > 250; q.t = t; q.cy = gone ? q.y : lerp(q.cy, q.y, 0.14); q.y = q.cy; });
-    live.forEach((q) => { q.el.style.transform = `translate(${x.toFixed(1)}px, ${q.y.toFixed(1)}px)`; const ly = q.y + 11; const far = q.ax > x - 40; q.dot.setAttribute('r', far ? 0 : 3.5); q.line.setAttribute('d', far ? `M${(x - 26).toFixed(1)} ${ly.toFixed(1)} H${(x - 10).toFixed(1)}` : `M${q.ax.toFixed(1)} ${q.ay.toFixed(1)} L${(x - 34).toFixed(1)} ${ly.toFixed(1)} H${(x - 10).toFixed(1)}`); q.dot.setAttribute('cx', q.ax.toFixed(1)); q.dot.setAttribute('cy', q.ay.toFixed(1)); });
+    live.forEach((q) => { const t = performance.now(), gone = !q.t || t - q.t > 250; q.t = t; q.cy = gone ? q.y : lerp(q.cy, q.y, 0.14); q.el.style.color = Math.abs(q.cy - q.y) > 9 ? 'rgba(243,239,232,.3)' : ''; q.y = q.cy; });
+    live.forEach((q) => { q.el.style.transform = `translate(${x.toFixed(1)}px, ${q.y.toFixed(1)}px)`; const ly = q.y + 11; const far = q.ax > x - 40 || q.ax < w * 0.37; q.dot.setAttribute('r', far ? 0 : 3.5); q.line.setAttribute('d', far ? `M${(x - 26).toFixed(1)} ${ly.toFixed(1)} H${(x - 10).toFixed(1)}` : `M${q.ax.toFixed(1)} ${q.ay.toFixed(1)} L${(x - 34).toFixed(1)} ${ly.toFixed(1)} H${(x - 10).toFixed(1)}`); q.dot.setAttribute('cx', q.ax.toFixed(1)); q.dot.setAttribute('cy', q.ay.toFixed(1)); });
   };
 
   // The model follows the hand slowly and with weight, coasts when let go, then goes back to turning by itself. As soon as
@@ -102,7 +102,7 @@ export function createStage(canvas, { reduced = false, onReady } = {}) {
       const k = Math.round(yaw / (Math.PI * 2)) * Math.PI * 2; yaw -= k; yawT -= k; yawT = lerp(yawT, 0, ease(4)); pitchT = lerp(pitchT, 0, ease(4)); vel = 0; rest = now;
     } else if (!held) {
       yawT += vel * dt; vel *= Math.exp(-dt * 1.8); const idle = clamp((now - rest - 1800) / 2200);
-      if (idle && !mobile && !reduced && intro.lamp === 1) { if (ORBIT.has(s)) yawT += 0.1 * idle * dt; else yawT = lerp(yawT, 0, ease(0.7 * idle)); pitchT = lerp(pitchT, 0, ease(0.6 * idle)); }
+      if (idle && !mobile && !reduced && intro.lamp === 1) { if (ORBIT.has(s)) yawT += 0.1 * idle * dt; else yawT = lerp(yawT, Math.sin((now - rest - 1800) / 5200) * 0.55, ease(0.7 * idle)); pitchT = lerp(pitchT, 0, ease(0.6 * idle)); }
     }
     yawT = clamp(yawT, yaw - 1.1, yaw + 1.1); yaw = lerp(yaw, yawT, ease(4.2)); pitch = lerp(pitch, pitchT, ease(4.2));
   };
@@ -112,7 +112,7 @@ export function createStage(canvas, { reduced = false, onReady } = {}) {
     // Slow machine: after a second under about 35 frames per second the drawing resolution steps down, twice at most.
     if (real < 400) { slowT += real; slowN++; if (slowT > 1000) { if (slowT / slowN > 28 && quality > 0.55) { quality -= 0.25; api.resize(); } slowT = slowN = 0; } }
     prog = reduced ? Math.round(target) : lerp(prog, target, 1 - Math.exp(-dt * 7)); smx = lerp(smx, mx, 0.05); smy = lerp(smy, my, 0.05);
-    if (!reduced) { spin = Math.sin(now / 5200) * (mobile || ORBIT.has(Math.round(prog)) ? 0.05 : 0.12); flows.forEach(([t, s]) => { t.offset.x -= dt * s; }); }
+    if (!reduced) { spin = Math.sin(now / 5200) * 0.05; if (Math.abs(prog - 4) < 0.8) L.shutters.forEach((q) => { q.g.position.y = q.run * (0.52 - 0.34 * Math.cos(now / 2600 + q.i * 0.7)); }); flows.forEach(([t, s]) => { t.offset.x -= dt * s; }); }
     turn(now, dt); apply(); if (dirty) { renderer.shadowMap.needsUpdate = true; dirty = false; } renderer.render(scene, camera); place(); raf = requestAnimationFrame(frame);
   };
   const api = {

@@ -7,10 +7,10 @@ import { hv, orLive } from '../lib/txt';
 import { u } from '../lib/url';
 import poster from '../assets/novam/modello-80mq.webp';
 const systems = [
-  { id: 'idrico', n: '01', t: 'Impianto idraulico', d: 'Acqua e scarichi nuovi, poi sanitari e rubinetterie di alta gamma.', items: ['Impianto idraulico completo', 'Sanitari e rubinetterie di lusso', 'Ceramiche e maioliche'] },
-  { id: 'elettrico', n: '02', t: 'Impianto elettrico domotico', d: 'Luci, tapparelle e sicurezza in un unico impianto, dentro muri che restano puliti.', items: ['Impianto domotico', 'Tapparelle motorizzate', 'Antifurto'] },
-  { id: 'massetto', n: '03', t: 'Massetti e pavimenti', d: 'Si riparte dal solaio, uno strato alla volta, fino al pavimento su cui cammini.', items: ['Massetti rifatti', 'Posa di ceramiche e maioliche', 'Decorazioni e carta da parati'] },
-  { id: 'clima', n: '04', t: 'Climatizzazione di ultima generazione', d: 'La macchina sparisce nel controsoffitto. In ogni stanza resta solo una bocchetta.', items: ['Impianto canalizzato', 'Controsoffitti', 'Decorazioni in cartongesso'] },
+  { id: 'idrico', n: '01', t: 'Impianto idraulico', d: 'Acqua e scarichi nuovi, poi sanitari e rubinetterie di alta gamma.', items: ['Impianto idraulico completo', 'Sanitari di lusso', 'Rubinetterie di lusso'] },
+  { id: 'elettrico', n: '02', t: 'Impianto elettrico domotico', d: 'La casa si comanda da un pannello. I cavi spariscono nei muri.', items: ['Impianto domotico', 'Tapparelle motorizzate', 'Antifurto'] },
+  { id: 'massetto', n: '03', t: 'Massetti e pavimenti', d: 'Massetti nuovi, uno strato alla volta, fino al pavimento su cui cammini.', items: ['Massetti rifatti', 'Ceramiche e maioliche', 'Posa delle piastrelle'] },
+  { id: 'clima', n: '04', t: 'Climatizzazione di ultima generazione', d: 'La macchina sparisce nel controsoffitto. In casa si vedono solo le bocchette.', items: ['Impianto canalizzato', 'Controsoffitti', 'Decorazioni in cartongesso'] },
   { id: 'infissi', n: '05', t: 'Infissi e porte', d: 'Finestre in legno e alluminio, porte con inserti in vetro, un ingresso sicuro.', items: ['Infissi in legno e alluminio', 'Porte interne con inserti in vetro', 'Portoncino blindato con serratura elettronica'] },
 ];
 // Names on the 3D: step, layer, point in plan metres [x, height, z], name.
@@ -26,15 +26,16 @@ const calls: Call[] = [
   [2, 'massetto', [7.4, 0.14, 7.7], 'Massetto'],
   [2, 'tappeto', [7.4, 0.105, 7.7], 'Isolamento acustico'],
   [2, 'sottofondo', [7.4, 0.05, 7.7], 'Sottofondo'],
-  [2, 'idrico', [5.77, 0.9, 7.67], 'Impianto idraulico'],
   [2, 'solaio', [7.4, -0.12, 8], 'Solaio'],
   [3, 'idrico', [5.7, 1.24, 5.53], 'Collettore'],
   [3, 'idrico', [5.74, 0.95, 6.75], 'Cassetta a incasso'],
   [3, 'idrico', [4.2, 1.28, 7.45], 'Doccia'],
   [3, 'idrico', [5.77, 2.25, 7.67], 'Colonna di scarico'],
   [4, 'elettrico', [9.68, 1.78, 2.15], 'Quadro'],
-  [4, 'elettrico', [8.6, 1.28, 0.3], 'Cucina'],
+  [4, 'elettrico', [4.6, 2.55, 0.4], 'Antifurto'],
+  [4, 'elettrico', [9.68, 1.72, 3.7], 'Pannello domotico'],
   [4, 'elettrico', [7.8, 2.85, 5.9], 'Luci'],
+  [4, 'elettrico', [2.95, 2.4, 7.95], 'Tapparelle motorizzate'],
   [4, 'elettrico', [6.5, 0.48, 7.75], 'Prese e comandi'],
   [5, 'guaina', [4.15, 1.2, 7.4], 'Impermeabilizzazione'],
   [5, 'pavimento', [3.7, 0.18, 7.3], 'Pavimento'],
@@ -45,11 +46,12 @@ const calls: Call[] = [
   [6, 'clima', [5.65, 2.75, 3.95], 'Bocchette'],
   [6, 'clima', [5.55, 2.85, 4.85], 'Macchina nascosta'],
   [6, 'clima', [6.7, 0.75, 8.3], 'Unità esterna'],
-  [7, 'n-muro', [3.15, 2.75, 7.75], 'Muro'],
   [7, 'n-controtelaio', [2.95, 2.4, 7.9], 'Controtelaio'],
-  [7, 'n-intermedio', [2.97, 1.95, 7.91], 'Tripla sigillatura'],
-  [7, 'n-telaio', [2.9, 1.45, 7.9], 'Legno e alluminio'],
+  [7, 'n-intermedio', [2.97, 1.95, 7.91], 'Sigillatura'],
+  [7, 'n-telaio', [2.3, 2.38, 7.9], 'Legno e alluminio'],
   [7, 'n-vetri', [2.78, 1.2, 7.9], 'Doppio vetro'],
+  [7, 'n-porte', [7.2, 2.2, 8.44], 'Porta con inserto in vetro'],
+  [7, 'n-porte', [9.15, 1.75, 8.45], 'Serratura elettronica'],
 ];
 ---
 <div class="stage" data-stage>
@@ -90,7 +92,7 @@ const calls: Call[] = [
       <div class="wrap"><div class="sp__txt">
         <h2>Esploso tecnico: <em>cosa rifacciamo, strato per strato</em></h2>
         <p class="lead">Impianti, pavimenti, infissi, finiture. Tutto progettato prima, tutto in un solo cantiere.</p>
-        <p class="sp__note">Schema tipo</p>
+        <p class="sp__note" set:html={hv('Schema tipo [DA CONFERMARE: strati e posa usati da Novam]')} />
       </div></div>
     </section>
 
@@ -98,6 +100,7 @@ const calls: Call[] = [
       <div class="wrap"><div class="sp__txt">
         <h2>Sotto i piedi, <em>sei strati</em></h2>
         <p class="lead">Quello che non si vede decide quanto dura tutto il resto. Per questo cominciamo da qui.</p>
+        <p class="sp__names">{calls.filter(([s]) => s === 2).map((c) => c[3]).join(', ')}.</p>
       </div></div>
     </section>
 
@@ -114,7 +117,7 @@ const calls: Call[] = [
     <section class="sp sp--end" data-panel>
       <div class="wrap"><div class="sp__txt">
         <h2>Poi si chiude, <em>e resta la casa</em></h2>
-        <p class="lead">Tutto quello che hai visto sparisce dentro pareti e pavimenti. Quello che ti resta è una casa nuova.</p>
+        <p class="lead">Tubi, cavi e strati spariscono dietro le finiture. Quello che ti resta è una casa nuova.</p>
         <p class="sp__note">Ogni pacchetto comprende lavori e finiture diverse.</p>
         <p><a class="btn btn--light" href={u('/quanto-costa-ristrutturare-casa-torino/#pacchetti')}>Confronta i pacchetti <span class="arr">→</span></a></p>
       </div></div>
@@ -143,6 +146,7 @@ const calls: Call[] = [
   .sp__txt h2 { font-size: clamp(2.3rem, 1.4rem + 3.1vw, 4.8rem); }
   .sp .lead { color: #ddd7cc; margin-top: 1.5rem; }
   .sp__note { color: #a8a39a; font-size: .92rem; }
+  .sp__names { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .sp--hero { min-height: 100vh; min-height: 100svh; align-items: stretch; }
   .sp--hero .wrap { display: flex; flex-direction: column; justify-content: space-between; padding-top: clamp(130px, 19vh, 220px); padding-bottom: clamp(1.4rem, 3vh, 2.4rem); }
   .sp--hero .wrap > h1 { width: fit-content; pointer-events: none; } .sp--hero .wrap > .sp__foot { pointer-events: none; } .sp__foot > * { pointer-events: auto; }
@@ -176,7 +180,8 @@ const calls: Call[] = [
     .sp__card h3 { gap: .4rem; margin-bottom: .7rem; }
     .sp--hero { min-height: 100svh; } .sp--hero .wrap { padding-top: 104px; padding-bottom: 6rem; }
     .sp__foot { grid-template-columns: 1fr; margin-top: 1.1rem; } .spec2 { display: none; } .sp--hero .btn { padding: .95em 1.25em; font-size: .9rem; } .sp--hero .hero__ctas { gap: .6rem; }
-    .stage__tags, .stage__lines, .stage__nav { display: none; }
+    .stage__tags, .stage__lines, .stage__nav, .stage__hint { display: none; }
+    .sp .sp__names { position: static; width: auto; height: auto; clip-path: none; margin-top: .9rem; font-size: 1rem; font-weight: 600; line-height: 1.5; }
   }
   .sp--hero .sp__foot { position: relative; }
   html:not(.js) .stage__view { position: absolute; width: 100%; }
