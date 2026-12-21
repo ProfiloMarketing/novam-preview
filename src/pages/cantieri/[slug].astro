@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import BeforeAfter from '../../components/BeforeAfter.astro';
+import Diptych from '../../components/Diptych.astro';
 import Pic from '../../components/Pic.astro';
 import Contact from '../../components/Contact.astro';
 import { lavori, jobPic, type Lavoro } from '../../data/lavori';
@@ -35,13 +35,8 @@ const high = job.pairs.filter((p) => tall(`${p.key}-dopo`));
     <section class="sec sand"><div class="wrap">
       <div class="sec__head"><p class="kicker">{job.pairs[0].stage ? 'In corso e finito' : 'Prima e dopo'}</p><h2>Stanza per <em>stanza</em></h2></div>
       {[wide, high].filter((g) => g.length).map((g) => (
-        <div class:list={['pairs', g === high && 'pairs--tall', g === wide && g.length % 2 === 1 && 'pairs--odd']}>
-          {g.map((p) => (
-            <figure>
-              <BeforeAfter prima={jobPic(job, `${p.key}-prima`)} dopo={jobPic(job, `${p.key}-dopo`)} stage={p.stage} alt={`${p.label}, ${job.name}`} sizes="(max-width: 860px) 100vw, 60vw" />
-              <figcaption>{p.label}</figcaption>
-            </figure>
-          ))}
+        <div class:list={['dips', g === high && g.length > 1 && 'dips--tall']}>
+          {g.map((p) => <Diptych prima={jobPic(job, `${p.key}-prima`)} dopo={jobPic(job, `${p.key}-dopo`)} stage={p.stage} label={p.label} job={job.name} tall={g === high} />)}
         </div>
       ))}
     </div></section>

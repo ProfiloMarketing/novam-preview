@@ -1,118 +1,26 @@
 ---
 import Base from '../layouts/Base.astro';
-import BeforeAfter from '../components/BeforeAfter.astro';
 import Pic from '../components/Pic.astro';
-import JobCard from '../components/JobCard.astro';
+import Stage from '../components/Stage.astro';
+import Weeks from '../components/Weeks.astro';
+import WorkIndex from '../components/WorkIndex.astro';
 import Packs from '../components/Packs.astro';
-import Xray from '../components/Xray.astro';
 import Videos from '../components/Videos.astro';
 import Faq from '../components/Faq.astro';
 import Contact from '../components/Contact.astro';
 import { site } from '../data/site';
-import { lavori, pic } from '../data/lavori';
 import { packs } from '../data/prices';
 import { homeFaq } from '../data/faq';
-import { hv, orLive } from '../lib/txt';
 import { u } from '../lib/url';
 import lino from '../assets/novam/lino.webp';
 
-const trades = [
-  { n: 'Muratore', a: [0.5, 3], b: [0, 3] },
-  { n: 'Idraulico', a: [4.5, 2.5], b: [3, 2] },
-  { n: 'Elettricista', a: [2, 3.5], b: [3, 2.5] },
-  { n: 'Piastrellista', a: [8, 3], b: [5.5, 3] },
-  { n: 'Serramentista', a: [10.5, 2], b: [7, 1.5] },
-  { n: 'Imbianchino', a: [12, 2], b: [8.5, 2] },
-];
-const open = [
-  { k: 'via-guido-reni/bagno-prima', t: 'Via Guido Reni', d: 'Tubazioni di carico e scarico posate, prima di chiudere le tracce.' },
-  { k: 'via-guido-reni/ingresso-prima', t: 'Via Guido Reni', d: 'Tramezzi rimossi e linee a pavimento, prima del massetto.' },
-  { k: 'via-buenos-aires/zona-giorno-prima', t: 'Via Buenos Aires', d: 'Controsoffitto su più livelli, stuccato e non ancora rasato.' },
-];
 ---
 <Base darkTop faqs={homeFaq} service={{ name: 'Ristrutturazione completa di appartamenti a Torino', description: site.description, offers: packs.map((p) => ({ name: `Pacchetto ${p.name}`, perM2: p.perM2 })) }}>
-  <section class="hero hero--full" data-hero>
-    <div class="hero__bg" data-hero-photo><Pic src={pic('corso-ferrucci/soggiorno-dopo')} alt="Zona giorno di un appartamento in corso Ferrucci a Torino, ristrutturato da Novam" eager /></div>
-    <svg class="plan" data-plan viewBox="0 0 400 500" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">
-      <g>
-        <path class="w" d="M40 40 H360 V460 H40 Z" />
-        <path class="w" d="M40 220 H190 M230 220 H360 M200 40 V150 M200 190 V220 M270 220 V330 M270 370 V460 M40 330 H140 M180 330 H270" />
-        <path class="t" d="M190 220 A40 40 0 0 1 230 220 M200 150 A40 40 0 0 0 200 190 M140 330 A40 40 0 0 1 180 330 M270 330 A40 40 0 0 0 270 370" />
-        <path class="t" d="M80 40 V34 H160 V40 M250 40 V34 H330 V40 M360 260 H366 V320 H360 M40 380 H34 V440 H40" />
-        <path class="dim" d="M40 480 H360 M40 474 V486 M360 474 V486" />
-      </g>
-    </svg>
-    <div class="wrap hero__in">
-      <div>
-        <p class="kicker">Progettazione e direzione cantiere · Torino</p>
-        <h1 data-split>
-          <span class="ln"><span>Ristrutturazione</span></span>
-          <span class="ln"><span>completa a Torino,</span></span>
-          <span class="ln"><span><em>con la data scritta</em></span></span>
-        </h1>
-        <p class="lead hero__lead">Studio tecnico, pratiche, impianti e squadre sotto un’unica direzione. Prima di aprire il cantiere hai il progetto, il prezzo voce per voce e le date di ogni fase.</p>
-        <div class="hero__ctas">
-          <a class="btn btn--red" href="#contatti">Prenota il sopralluogo tecnico <span class="arr">→</span></a>
-          <a class="btn btn--ghost" href={u('/cantieri/')}>Guarda i cantieri</a>
-        </div>
-      </div>
-      <dl class="spec proof">
-        <div><dt>Direzione</dt><dd>Lino, fondatore di Novam</dd></div>
-        <div><dt>Listino</dt><dd>da 550 a 1.200 €/m²</dd></div>
-        <div><dt>Pratiche</dt><dd>CILA, SCIA, catasto, APE</dd></div>
-        <div><dt>Fine lavori</dt><dd set:html={hv(orLive('Data coperta da penale [SOLO SE CONFERMATO: testo della clausola]', 'Scritta nel cronoprogramma'))} /></div>
-      </dl>
-    </div>
-  </section>
+  <Stage />
 
-  <section class="sec" id="lavori">
-    <div class="wrap">
-      <div class="works__head">
-        <div><p class="kicker">Cantieri</p><h2 data-reveal>Prima e <em>dopo i lavori</em></h2></div>
-        <p class="lead" data-reveal>Otto appartamenti tra Torino e provincia. Di sette trovi anche le stanze com’erano prima o durante i lavori.</p>
-      </div>
-      <BeforeAfter prima={pic('via-ortigara/zona-giorno-prima')} dopo={pic('via-ortigara/zona-giorno-dopo')} alt="Zona giorno in via Ortigara" scrub ratio="16 / 9" sizes="100vw" />
-      <div class="ba-cap"><span><b>Via Ortigara.</b> Pareti demolite, pilastro mantenuto, cucina aperta sul soggiorno.</span><a class="link-u" href={u('/cantieri/via-ortigara/')}>Apri la scheda</a></div>
-      <div class="works works--gap">{lavori.filter((l) => l.slug !== 'via-ortigara').slice(0, 4).map((l) => <JobCard job={l} />)}</div>
-      <p class="more"><a class="btn" href={u('/cantieri/')}>Tutti i cantieri <span class="arr">→</span></a></p>
-    </div>
-  </section>
+  <section id="metodo"><Weeks /></section>
 
-  <section class="sec sand" id="metodo">
-    <div class="wrap prob__grid" data-gantt-wrap>
-      <div class="prob__txt">
-        <p class="kicker">Direzione del cantiere</p>
-        <h2 data-reveal>Sei mestieri, <em>un programma</em></h2>
-        <p class="lead" data-reveal>I ritardi nascono tra una squadra e l’altra: l’elettricista che aspetta il muratore, il pavimento posato su un massetto non asciutto.</p>
-        <p data-reveal>Lino programma le squadre su un unico calendario e ne risponde a te, dal rilievo alla consegna.</p>
-        <p data-reveal><a class="link-u" href={u('/chi-siamo/#metodo')}>Come lavoriamo, fase per fase</a></p>
-      </div>
-      <div class="gantt" data-gantt aria-label="Esempio di cronoprogramma: prima senza coordinamento, poi con un’unica direzione">
-        <span class="gantt__state" data-gantt-state>Senza direzione</span>
-        <div class="gantt__head"><span></span>{Array.from({ length: 14 }, (_, i) => <span>S{i + 1}</span>)}</div>
-        {trades.map((t) => (
-          <div class="gantt__row"><span>{t.n}</span><div class="gantt__lane"><i class="bar" style={`--s:${t.a[0]};--d:${t.a[1]}`} data-a={t.a.join(',')} data-b={t.b.join(',')}></i></div></div>
-        ))}
-        <div class="gantt__end"><span>Settimane di cantiere, esempio illustrativo</span><b data-gantt-end>Fine: settimana 14+</b></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec dark" id="dietro-i-muri">
-    <div class="wrap">
-      <div class="sec__head">
-        <p class="kicker">Impianti e massetti</p>
-        <h2 data-reveal>Quello che si chiude <em>dietro i muri</em></h2>
-        <p class="lead" data-reveal>Impianti, massetti e impermeabilizzazioni a lavori finiti non si vedono, e per rifarli bisogna rompere tutto. Qui trovi cosa comprende ogni pacchetto.</p>
-      </div>
-      <Xray />
-      <div class="open">
-        {open.map((o) => <figure><Pic src={pic(o.k)} alt={`Cantiere Novam, ${o.t}`} sizes="(max-width: 860px) 100vw, 33vw" /><figcaption><b>{o.t}</b>{o.d}</figcaption></figure>)}
-      </div>
-    </div>
-  </section>
-
-  <section class="sec" id="prezzi">
+  <section class="sec sand" id="prezzi">
     <div class="wrap">
       <div class="works__head">
         <div><p class="kicker">Prezzi al m²</p><h2 data-reveal>Quattro pacchetti, <em>prezzo pubblico</em></h2></div>
@@ -123,7 +31,17 @@ const open = [
     </div>
   </section>
 
-  <section class="sec sand" id="studio">
+  <section class="sec dark" id="lavori">
+    <div class="wrap">
+      <div class="works__head">
+        <h2 data-reveal>Otto appartamenti, <em>via per via</em></h2>
+        <p class="lead" data-reveal>Ogni scheda riporta i lavori eseguiti. Per sette trovi anche le stanze com’erano prima o durante il cantiere.</p>
+      </div>
+      <WorkIndex />
+    </div>
+  </section>
+
+  <section class="sec" id="studio">
     <div class="wrap">
       <div class="lino">
         <div class="lino__ph"><Pic src={lino} alt="Lino, fondatore di Novam" sizes="(max-width: 860px) 100vw, 40vw" /></div>
@@ -140,7 +58,7 @@ const open = [
     </div>
   </section>
 
-  <section class="sec" id="domande">
+  <section class="sec sand" id="domande">
     <div class="wrap two"><h2>Domande <em>frequenti</em></h2><Faq items={homeFaq} /></div>
   </section>
 

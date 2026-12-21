@@ -57,11 +57,14 @@ const restore = () => {
 const hdr = $('[data-hdr]');
 const rib = $('[data-ribbon]');
 if (rib) document.documentElement.style.setProperty('--rib', `${rib.offsetHeight}px`);
+const stageEl = $('[data-stage]');
 let lastY = 0;
 const syncHeader = () => {
   const y = scrollY;
   if (rib) document.documentElement.style.setProperty('--rib', `${Math.max(0, rib.offsetHeight - y)}px`);
-  hdr.classList.toggle('is-solid', y > 10);
+  const overStage = stageEl && stageEl.getBoundingClientRect().bottom > 90;
+  hdr.classList.toggle('is-solid', y > 10 && !overStage);
+  hdr.classList.toggle('is-glass', y > 10 && !!overStage);
   hdr.classList.toggle('is-hidden', y > 300 && y > lastY + 4);
   if (y < lastY - 4 || y <= 40) hdr.classList.remove('is-hidden');
   lastY = y;
@@ -70,69 +73,10 @@ addEventListener('scroll', syncHeader, { passive: true });
 if (lenis) lenis.on('scroll', syncHeader);
 syncHeader();
 
-/* ---------- Hero intro: lines rise, the floor plan draws itself, then wipes away to the finished flat ---------- */
-const plan = $('[data-plan]');
-if (motion && $('.hero')) {
-  const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
-  tl.to('.hero h1 .ln > span', { y: 0, duration: 1.3, stagger: 0.12 }, 0.15)
-    .to('.hero__lead, .hero__ctas, .proof', { opacity: 1, duration: 1, stagger: 0.1 }, 0.7);
-  if (plan) {
-    const strokes = $$('path', plan);
-    strokes.forEach((p) => { const l = p.getTotalLength(); p.style.strokeDasharray = l; p.style.strokeDashoffset = l; });
-    tl.to(strokes, { strokeDashoffset: 0, duration: 1.8, ease: 'power2.inOut', stagger: 0.08 }, 0.2)
-      .to(plan, { clipPath: 'inset(0% 0% 100% 0%)', duration: 1.4, ease: 'expo.inOut' }, 2.6)
-      .from('[data-hero-photo] img', { scale: 1.25, duration: 2.2, ease: 'expo.out' }, 2.6);
-  }
-  gsap.to('[data-hero-photo] img', { yPercent: 12, scale: 1.08, ease: 'none', scrollTrigger: { trigger: '[data-hero]', start: 'top top', end: 'bottom top', scrub: true } });
-} else if (plan) plan.style.display = 'none';
-
-/* ---------- Marquee, faster with scroll speed ---------- */
-const mq = $('[data-marquee]');
-if (mq && motion) {
-  const loop = gsap.to(mq, { xPercent: -50, duration: 28, ease: 'none', repeat: -1 });
-  ScrollTrigger.create({ onUpdate: (s) => { const v = Math.min(Math.abs(s.getVelocity()) / 400, 6); gsap.to(loop, { timeScale: 1 + v, duration: 0.2, overwrite: true }); gsap.to(loop, { timeScale: 1, duration: 1.2, delay: 0.2 }); } });
-}
-
 /* ---------- Reveals ---------- */
 if (motion) {
   ScrollTrigger.batch('[data-reveal]', { start: 'top 88%', once: true, onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 1.1, ease: 'expo.out', stagger: 0.1 }) });
 }
-
-/* ---------- Gantt: scattered trades snap into one cronoprogramma ---------- */
-const gantt = $('[data-gantt]');
-if (gantt) {
-  const bars = $$('.bar', gantt);
-  const state = $('[data-gantt-state]', gantt);
-  const end = $('[data-gantt-end]', gantt);
-  const setOrdered = (on) => { state.textContent = on ? 'Direzione unica' : 'Senza direzione'; state.style.background = on ? '#141414' : ''; end.textContent = on ? 'Fine: settimana 10, scritta nel cronoprogramma' : 'Fine: settimana 14+'; };
-  if (motion) {
-    const tl = gsap.timeline({ scrollTrigger: { trigger: '[data-gantt-wrap]', start: 'top 18%', end: '+=550', scrub: 0.8, pin: innerWidth > 900, onUpdate: (s) => setOrdered(s.progress > 0.6) } });
-    bars.forEach((b, i) => {
-      const [bs, bd] = b.dataset.b.split(',').map(Number);
-      tl.to(b, { '--s': bs, '--d': bd, duration: 1, ease: 'power3.inOut' }, i * 0.08);
-    });
-    tl.to(bars, { backgroundColor: '#e2343b', duration: 0.3, stagger: 0.04 }, 0.9);
-    // the "Senza regia" state wobbles bars slightly to read as chaos
-    bars.forEach((b, i) => gsap.fromTo(b, { x: -4 }, { x: 4, duration: 0.9 + i * 0.1, yoyo: true, repeat: -1, ease: 'sine.inOut' }));
-  } else setOrdered(true);
-}
-
-
-/* ---------- Before / after ---------- */
-$$('[data-ba]').forEach((ba) => {
-  const knob = $('.ba__knob', ba);
-  const set = (p) => { p = Math.max(0, Math.min(100, p)); ba.style.setProperty('--p', `${p}%`); knob.setAttribute('aria-valuenow', Math.round(p)); };
-  let drag = false;
-  const move = (e) => { const r = ba.getBoundingClientRect(); set(((e.clientX - r.left) / r.width) * 100); };
-  ba.addEventListener('pointerdown', (e) => { drag = true; ba.setPointerCapture(e.pointerId); move(e); });
-  ba.addEventListener('pointermove', (e) => drag && move(e));
-  ba.addEventListener('pointerup', () => (drag = false));
-  knob.addEventListener('keydown', (e) => { const v = parseFloat(getComputedStyle(ba).getPropertyValue('--p')); if (e.key === 'ArrowLeft') set(v - 5); if (e.key === 'ArrowRight') set(v + 5); });
-  if (ba.hasAttribute('data-scrub') && motion) {
-    const o = { p: 92 }; set(92);
-    gsap.to(o, { p: 50, ease: 'none', onUpdate: () => !drag && set(o.p), scrollTrigger: { trigger: ba, start: 'top 85%', end: 'center 45%', scrub: 0.6 } });
-  }
-});
 
 /* ---------- Configurator ---------- */
 const calc = $('[data-calc]');
@@ -224,110 +168,6 @@ if (wmap) {
   io.observe(wmap);
 }
 $$('[data-visit]').forEach((a) => a.addEventListener('click', () => { const k = $('[data-form-kind]'); if (k) k.value = 'visita-cantiere'; }));
-
-/* ---------- X-ray (animated point-cloud canvas + laser curtain + filter modes) ---------- */
-const xr = $('[data-xr]');
-if (xr) {
-  const stage = $('[data-xr-stage]', xr);
-  const canvas = $('[data-xr-canvas]', xr);
-  const handle = $('[data-xr-handle]', xr);
-  const statusEl = $('[data-xr-status]', xr);
-  const ctx = canvas ? canvas.getContext('2d') : null;
-  let mode = 'scan';
-  let scanPct = 56;
-  let dragging = false;
-  let autoSweep = motion;
-  let dir = 1;
-  let inView = false;
-  let pts = [];
-
-  const buildPts = (w, h) => {
-    pts = [];
-    for (let i = 0; i < 820; i++) {
-      const r = Math.random();
-      let x, y, c, sz;
-      if (r < 0.34) { x = Math.random() * w; y = h * (0.72 + Math.random() * 0.28); c = '72,213,151'; sz = 1.1 + Math.random(); }
-      else if (r < 0.64) { x = w * (0.08 + Math.random() * 0.42); y = h * (0.14 + Math.random() * 0.64); c = Math.random() < 0.35 ? '245,185,66' : '87,199,255'; sz = 1 + Math.random() * 1.1; }
-      else if (r < 0.88) { x = w * (0.38 + Math.random() * 0.54); y = h * (0.24 + Math.random() * 0.54); c = Math.random() < 0.3 ? '255,107,107' : '87,199,255'; sz = 1 + Math.random() * 1.1; }
-      else { x = Math.random() * w; y = h * (0.05 + Math.random() * 0.2); c = '226,52,59'; sz = 1 + Math.random(); }
-      pts.push({ x, y, c, sz, ph: Math.random() * Math.PI * 2 });
-    }
-  };
-  const resizeXr = () => {
-    if (!canvas || !ctx) return;
-    const r = stage.getBoundingClientRect();
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    canvas.width = Math.max(1, Math.floor(r.width * dpr));
-    canvas.height = Math.max(1, Math.floor(r.height * dpr));
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    buildPts(r.width, r.height);
-  };
-  const setScan = (p) => {
-    scanPct = Math.max(6, Math.min(94, p));
-    stage.style.setProperty('--scan-x', `${scanPct.toFixed(2)}%`);
-    if (handle) handle.setAttribute('aria-valuenow', String(Math.round(scanPct)));
-  };
-  let lastT = 0;
-  const drawXr = (t) => {
-    if (!inView || !canvas || !ctx) return;
-    const dt = Math.min(40, t - lastT || 16); lastT = t;
-    if (autoSweep && mode === 'scan' && !dragging) {
-      scanPct += dir * (dt * 0.01);
-      if (scanPct >= 82) dir = -1;
-      if (scanPct <= 22) dir = 1;
-      setScan(scanPct);
-    }
-    const w = canvas.clientWidth, h = canvas.clientHeight;
-    ctx.clearRect(0, 0, w, h);
-    ctx.strokeStyle = 'rgba(87,199,255,0.07)'; ctx.lineWidth = 1;
-    for (let gx = 0; gx < w; gx += 42) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
-    for (let gy = 0; gy < h; gy += 42) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
-    const bx = (scanPct / 100) * w;
-    for (let i = 0; i < pts.length; i++) {
-      const p = pts[i];
-      const boost = Math.max(0, 1 - Math.abs(p.x - bx) / 90);
-      const a = 0.2 + 0.22 * Math.sin(t * 0.002 + p.ph) + boost * 0.55;
-      ctx.fillStyle = `rgba(${p.c},${Math.min(0.95, a).toFixed(2)})`;
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.sz + boost, 0, Math.PI * 2); ctx.fill();
-    }
-    requestAnimationFrame(drawXr);
-  };
-  new IntersectionObserver((en) => {
-    inView = en[0].isIntersecting;
-    if (inView) { resizeXr(); lastT = performance.now(); requestAnimationFrame(drawXr); }
-  }, { rootMargin: '120px' }).observe(stage);
-  new ResizeObserver(resizeXr).observe(stage);
-
-  if (handle) {
-    const move = (cx) => { const r = stage.getBoundingClientRect(); setScan(((cx - r.left) / r.width) * 100); };
-    handle.addEventListener('pointerdown', (e) => { dragging = true; autoSweep = false; handle.setPointerCapture(e.pointerId); move(e.clientX); });
-    handle.addEventListener('pointermove', (e) => dragging && move(e.clientX));
-    handle.addEventListener('pointerup', () => (dragging = false));
-    handle.addEventListener('keydown', (e) => { autoSweep = false; if (e.key === 'ArrowLeft') setScan(scanPct - 5); if (e.key === 'ArrowRight') setScan(scanPct + 5); });
-  }
-
-  const LABELS = { scan: 'VISTA: SCHEMA', el: 'VISTA: SOLO ELETTRICO', water: 'VISTA: IDRAULICO E GUAINE', off: 'VISTA: CASA FINITA' };
-  const setMode = (m) => {
-    mode = m;
-    xr.classList.remove('is-off', 'is-full', 'is-el', 'is-water');
-    if (m === 'off') xr.classList.add('is-off');
-    else if (m === 'el') xr.classList.add('is-full', 'is-el');
-    else if (m === 'water') xr.classList.add('is-full', 'is-water');
-    else { autoSweep = false; setScan(58); }
-    $$('[data-xr-mode]', xr).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.xrMode === m)));
-    if (statusEl) statusEl.textContent = LABELS[m] || '';
-  };
-  $$('[data-xr-mode]', xr).forEach((b) => b.addEventListener('click', () => setMode(b.dataset.xrMode)));
-
-  const SPOT_X = [32, 72, 56, 66, 92];
-  const pick = (i) => {
-    $$('[data-xr-item]', xr).forEach((li) => li.classList.toggle('is-on', li.dataset.xrItem === String(i)));
-    $$('.xr__spot', xr).forEach((s) => s.classList.toggle('is-on', s.dataset.xrSpot === String(i)));
-    if (mode === 'scan') { autoSweep = false; setScan(SPOT_X[Number(i)] || 60); }
-  };
-  $$('[data-xr-spot]', xr).forEach((b) => b.addEventListener('click', () => pick(b.dataset.xrSpot)));
-  setScan(56);
-}
 
 /* ---------- Six Fears -> Six Written Rules ---------- */
 $$('[data-fear]').forEach((card) => {

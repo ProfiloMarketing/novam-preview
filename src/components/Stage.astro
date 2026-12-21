@@ -1,0 +1,185 @@
+---
+// Opening + technical section: one sticky 3D apartment (src/scripts/stage.js) behind eight text panels.
+// All the text is here in the HTML. Without WebGL or JavaScript the poster image stays behind the panels.
+// Package values come from the 2025 price list (src/data/prices.ts).
+import { groups, packs } from '../data/prices';
+import { hv, orLive } from '../lib/txt';
+import { u } from '../lib/url';
+import poster from '../assets/novam/modello-80mq.webp';
+const row = (label: string) => groups.flatMap((g) => g.rows).find((r) => r.label === label)!.v.map((v) => (v === true ? 'Compreso' : v === false ? 'Non compreso' : v));
+const systems = [
+  { id: 'idrico', n: '01', t: 'Impianto idraulico', d: 'Adduzione di acqua fredda e calda e linea di scarico, rifatte fino ai punti di utilizzo di bagno e cucina.', rows: [['Impianto', row('Impianto idraulico')], ['Sanitari e rubinetterie', row('Sanitari e rubinetterie')]], legend: [['Fredda', '#4fb8ff'], ['Calda', '#ff5a4a'], ['Scarico', '#8d9298']], q: '[DA CONFERMARE: collettori ispezionabili e prova di tenuta]' },
+  { id: 'elettrico', n: '02', t: 'Impianto elettrico', d: 'Dal quadro partono linee separate per zona. A fine lavori consegniamo la dichiarazione di conformità prevista dal D.M. 37/08.', rows: [['Impianto', row('Impianto elettrico')], ['Tapparelle motorizzate', row('Tapparelle motorizzate')], ['Antifurto', row('Antifurto')]], legend: [['Linee e punti presa', '#ffb43a']], q: '' },
+  { id: 'massetto', n: '03', t: 'Massetti e impermeabilizzazione', d: 'Il massetto porta tutto l’appartamento alla stessa quota e copre le tubazioni. In bagno, sotto le piastrelle, va lo strato impermeabile.', rows: [['Rifacimento massetti', row('Rifacimento massetti')], ['Posa delle piastrelle', row('Opere da piastrellista')]], legend: [['Strato impermeabile', '#3fcf8e'], ['Giunto perimetrale', '#6d6a64']], q: '[DA CONFERMARE: guaina e giunti in tutti i pacchetti]' },
+  { id: 'clima', n: '04', t: 'Climatizzazione', d: 'Predisposta in tutti i pacchetti. Nel Royal l’aria corre in canali nascosti nel controsoffitto, con una bocchetta per stanza.', rows: [['Climatizzazione', row('Climatizzazione')], ['Controsoffitti', row('Controsoffitti')]], legend: [['Canali', '#c9ced4'], ['Bocchette', '#7fd4ff']], q: '' },
+  { id: 'infissi', n: '05', t: 'Infissi e porte', d: 'Per i serramenti esterni Novam usa il sistema di posa PosaClima, che cura la tenuta del giunto tra telaio e muro.', rows: [['Infissi esterni', row('Infissi esterni')], ['Porte interne', row('Porte interne')], ['Portoncino blindato', row('Portoncino blindato')]], legend: [], q: '' },
+];
+const tags = [['clima', 'Climatizzazione'], ['muri', 'Muri e infissi'], ['elettrico', 'Impianto elettrico'], ['pavimento', 'Pavimenti e arredi'], ['massetto', 'Massetti'], ['idrico', 'Impianto idraulico'], ['solaio', 'Solaio']];
+---
+<div class="stage" data-stage>
+  <div class="stage__view" aria-hidden="true">
+    <img class="stage__poster" src={poster.src} width={poster.width} height={poster.height} alt="" decoding="async" fetchpriority="high" />
+    <canvas data-stage-canvas></canvas>
+    <div class="stage__tags" data-stage-tags>{tags.map(([k, t]) => <span data-tag={k}><i></i><b>{t}</b></span>)}</div>
+    <div class="stage__veil"></div>
+    <ol class="stage__nav" data-stage-nav>{systems.map((s) => <li><i></i></li>)}</ol>
+  </div>
+
+  <div class="stage__panels">
+    <section class="sp sp--hero" data-hero data-panel>
+      <div class="wrap">
+        <h1>
+          <span class="ln"><span>Ristrutturazione</span></span>
+          <span class="ln"><span>completa a Torino,</span></span>
+          <span class="ln"><span><em>con la data scritta</em></span></span>
+        </h1>
+        <div class="sp__foot">
+          <p class="lead hero__lead">Uno studio tecnico che progetta la casa e dirige il cantiere. Prima di iniziare hai il progetto, il prezzo voce per voce e le date di ogni fase.</p>
+          <div class="hero__ctas">
+            <a class="btn btn--red" href="#contatti">Prenota il sopralluogo tecnico <span class="arr">→</span></a>
+            <a class="btn btn--ghost" href={u('/quanto-costa-ristrutturare-casa-torino/')}>Calcola il costo</a>
+          </div>
+          <dl class="spec2 proof">
+            <div><dt>Listino</dt><dd>550 – 1.200 €/m²</dd></div>
+            <div><dt>Pratiche</dt><dd>CILA, SCIA, catasto, APE</dd></div>
+            <div><dt>Fine lavori</dt><dd set:html={hv(orLive('Data coperta da penale [SOLO SE CONFERMATO: testo della clausola]', 'Scritta nel cronoprogramma'))} /></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="sp sp--intro" id="impianti" data-panel>
+      <div class="wrap"><div class="sp__txt">
+        <h2>Esploso tecnico: <em>impianti, massetti, involucro</em></h2>
+        <p class="lead">Un appartamento di 80 m², scomposto negli strati che rifacciamo. Scorri per vederli uno alla volta, con quello che comprende ogni pacchetto.</p>
+        <p class="sp__note">Modello illustrativo, sezionato a 1,50 m dal pavimento.</p>
+      </div></div>
+    </section>
+
+    {systems.map((s) => (
+      <section class="sp" id={`impianti-${s.id}`} data-panel>
+        <div class="wrap"><div class="sp__txt sp__card">
+          <h3><span class="mono">{s.n}</span>{s.t}</h3>
+          <p>{s.d}</p>
+          {s.q && <p class="sp__q" set:html={hv(s.q)} />}
+          {s.legend.length > 0 && <ul class="sp__leg">{s.legend.map(([t, c]) => <li style={`--c:${c}`}>{t}</li>)}</ul>}
+          <div class="sp__tbl">
+            <table>
+              <caption class="sr">{s.t}: cosa comprende ogni pacchetto</caption>
+              <thead><tr><th scope="col"><span class="sr">Pacchetto</span></th>{s.rows.map(([k]) => <th scope="col">{k as string}</th>)}</tr></thead>
+              <tbody>{packs.map((p, i) => <tr><th scope="row">{p.name}</th>{s.rows.map(([, v]) => <td class={v[i] === 'Non compreso' ? 'no' : undefined}>{v[i]}</td>)}</tr>)}</tbody>
+            </table>
+          </div>
+        </div></div>
+      </section>
+    ))}
+
+    <section class="sp sp--end" data-panel>
+      <div class="wrap"><div class="sp__txt">
+        <h2>Poi si chiude, <em>e resta la casa</em></h2>
+        <p class="lead">Tutto quello che hai visto finisce sotto i pavimenti e dentro le pareti. Per questo lo progettiamo prima e lo controlliamo prima di chiuderlo.</p>
+        <p><a class="btn btn--light" href={u('/quanto-costa-ristrutturare-casa-torino/#pacchetti')}>Confronta i pacchetti <span class="arr">→</span></a></p>
+      </div></div>
+    </section>
+  </div>
+</div>
+
+<style is:global>
+  .stage { position: relative; background: #0d0d0e; color: var(--plaster); isolation: isolate; }
+  .stage__view { background: radial-gradient(60% 70% at 68% 46%, #26231f 0%, #151414 55%, #0d0d0e 100%); position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; z-index: 0; }
+  .stage__view canvas, .stage__poster { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .stage__poster { object-fit: cover; object-position: 70% 50%; }
+  .stage__view canvas { opacity: 0; transition: opacity .5s; }
+  .stage.is-live canvas { opacity: 1; }
+  .js .stage.is-3d .stage__poster { opacity: 0; }
+  .stage__veil { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(13,13,14,.82) 0%, rgba(13,13,14,.45) 34%, rgba(13,13,14,0) 56%), linear-gradient(0deg, rgba(13,13,14,.75) 0%, rgba(13,13,14,0) 30%); pointer-events: none; }
+  .stage__panels { position: relative; z-index: 1; margin-top: -100vh; margin-top: -100svh; }
+  .sp { min-height: 125vh; min-height: 125svh; display: flex; align-items: center; pointer-events: none; }
+  .sp .wrap > * { pointer-events: auto; }
+  .sp__txt { max-width: 30rem; }
+  .sp__txt h2 { font-size: clamp(2.3rem, 1.4rem + 3.1vw, 4.8rem); }
+  .sp .lead { color: #ddd7cc; margin-top: 1.5rem; }
+  .sp__note { color: #a8a39a; font-size: .92rem; }
+  .sp--hero { min-height: 100vh; min-height: 100svh; align-items: stretch; }
+  .sp--hero .wrap { display: flex; flex-direction: column; justify-content: space-between; padding-top: clamp(130px, 19vh, 220px); padding-bottom: clamp(1.4rem, 3vh, 2.4rem); }
+  .sp--hero h1 { font-size: clamp(2.9rem, 1.1rem + 6vw, 8.2rem); line-height: .88; }
+  .sp--hero h1 .ln { display: block; overflow: clip; overflow-clip-margin: .12em; padding-bottom: .05em; }
+  .sp--hero h1 .ln > span { display: inline-block; }
+  .sp__foot { display: grid; grid-template-columns: minmax(0, 34rem) 1fr; gap: 1.4rem 3rem; align-items: end; }
+  .sp__foot .lead { margin: 0; max-width: 27rem; font-size: clamp(1.05rem, .98rem + .3vw, 1.25rem); }
+  .sp__foot .hero__ctas { margin: 0; grid-column: 1; }
+  .sp .btn--ghost { --fg: var(--plaster); } .sp .btn--ghost::before { background: var(--plaster); } .sp .btn--ghost:hover { color: var(--ink); }
+  .spec2 { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 1rem 2rem; margin: .8rem 0 0; padding: 1rem 0 0; border-top: 1px solid rgba(243,239,232,.25); font-size: .95rem; }
+  .spec2 div { display: flex; gap: .8rem; align-items: baseline; flex-wrap: wrap; } .spec2 dt { color: #a8a39a; } .spec2 dd { margin: 0; font-weight: 600; }
+  .js .sp--hero h1 .ln > span { transform: translateY(110%); }
+  .sp__card { max-width: 30rem; }
+  .sp__card h3 { font-size: clamp(1.9rem, 1.3rem + 1.9vw, 3.1rem); font-variation-settings: 'wdth' 76; font-weight: 700; line-height: 1; display: grid; gap: .8rem; margin-bottom: 1.1rem; }
+  .sp__card h3 .mono { font-size: 1rem; color: var(--red); font-weight: 500; }
+  .sp__card p { color: #ddd7cc; font-size: 1.08rem; } .sp__card .sp__q { font-size: .95rem; }
+  .sp__leg { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; margin: 0 0 1.5rem; padding: 0; font-size: .92rem; }
+  .sp__leg li { display: flex; align-items: center; gap: .55rem; } .sp__leg li::before { content: ''; width: 22px; height: 4px; border-radius: 4px; background: var(--c); }
+  .sp__tbl table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  .sp__tbl th, .sp__tbl td { text-align: left; padding: .6rem 1rem .6rem 0; border-top: 1px solid rgba(243,239,232,.18); vertical-align: top; }
+  .sp__tbl thead th { border: 0; color: #a8a39a; font-weight: 500; font-size: .85rem; } .sp__tbl tbody th { font-weight: 650; width: 6.2rem; } .sp__tbl .no { color: #8f8a81; }
+  .stage__tags { position: absolute; inset: 0; opacity: 0; transition: opacity .5s; } .stage[data-step='1'] .stage__tags { opacity: 1; }
+  .stage__tags span { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: .6rem; will-change: transform; white-space: nowrap; }
+  .stage__tags i { width: 46px; height: 1px; background: var(--red); position: relative; } .stage__tags i::before { content: ''; position: absolute; left: -3px; top: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--red); }
+  .stage__tags b { font-weight: 600; font-size: .92rem; margin-top: -1px; }
+  .stage__nav { position: absolute; right: var(--pad); top: 50%; transform: translateY(-50%); list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; opacity: 0; transition: opacity .4s; }
+  .stage.in-systems .stage__nav { opacity: 1; } .stage__nav i { display: block; width: 3px; height: 30px; border-radius: 3px; background: rgba(243,239,232,.22); transition: background .3s; } .stage__nav .is-on i { background: var(--red); }
+  @media (max-width: 900px) {
+    .stage__poster { object-position: 50% 30%; }
+    .stage__veil { background: linear-gradient(0deg, rgba(13,13,14,.97) 0%, rgba(13,13,14,.92) 44%, rgba(13,13,14,0) 64%), linear-gradient(180deg, rgba(13,13,14,.75) 0, rgba(13,13,14,0) 26%); }
+    .sp { align-items: flex-end; min-height: 100svh; margin-bottom: 45svh; } .sp--end { margin-bottom: 0; } .sp .wrap { padding-bottom: 5.6rem; }
+    .sp__txt { max-width: none; } .sp__card p { font-size: .97rem; line-height: 1.42; margin-bottom: .7rem; } .sp__leg { margin-bottom: .9rem; } .sp__tbl table { font-size: .86rem; } .sp__tbl th, .sp__tbl td { padding: .42rem .6rem .42rem 0; } .sp__tbl tbody th { width: 4.9rem; }
+    .sp__card h3 { gap: .4rem; margin-bottom: .7rem; }
+    .sp--hero { min-height: 100svh; } .sp--hero .wrap { padding-top: 104px; padding-bottom: 6rem; }
+    .sp__foot { grid-template-columns: 1fr; margin-top: 1.1rem; } .spec2 { display: none; } .sp--hero .btn { padding: .95em 1.25em; font-size: .9rem; } .sp--hero .hero__ctas { gap: .6rem; }
+    .stage__tags, .stage__nav { display: none; }
+  }
+  .sp--hero .sp__foot { position: relative; }
+  html:not(.js) .stage__view { position: absolute; width: 100%; }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  const root = document.querySelector<HTMLElement>('[data-stage]');
+  if (root) {
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-stage-canvas]')!;
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
+    const dots = [...root.querySelectorAll<HTMLElement>('[data-stage-nav] li')];
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Progress: panel k is "reached" when its centre meets the centre of the screen.
+    let centres: number[] = [];
+    const measure = () => { centres = panels.map((p) => { const r = p.getBoundingClientRect(); return r.top + scrollY + r.height / 2; }); };
+    const progress = () => {
+      const y = scrollY + innerHeight / 2; if (y <= centres[0]) return 0;
+      for (let i = 0; i < centres.length - 1; i++) if (y < centres[i + 1]) return i + (y - centres[i]) / (centres[i + 1] - centres[i]);
+      return centres.length - 1;
+    };
+    const paint = (p: number) => {
+      const s = Math.round(p); root.dataset.step = String(s); root.classList.toggle('in-systems', s >= 2 && s <= 6); dots.forEach((d, i) => d.classList.toggle('is-on', i === s - 2));
+    };
+    if (!reduced) gsap.to('.sp--hero h1 .ln > span', { y: 0, duration: 1.4, stagger: 0.13, ease: 'expo.out', delay: 0.1 });
+    else gsap.set('.sp--hero h1 .ln > span', { y: 0 });
+    gsap.to('.sp--hero .hero__lead, .sp--hero .hero__ctas, .sp--hero .proof', { opacity: 1, duration: reduced ? 0 : 1, stagger: 0.12, delay: reduced ? 0 : 0.9 });
+    measure(); paint(progress()); addEventListener('resize', measure);
+    addEventListener('scroll', () => paint(progress()), { passive: true });
+    document.fonts?.ready.then(measure);
+
+    import('../scripts/stage.js').then(({ createStage }) => {
+      const st = createStage(canvas, { reduced });
+      const at = progress();
+      root.querySelectorAll<HTMLElement>('[data-tag]').forEach((el) => st.label(el, el.dataset.tag!, 10.2, 8.1, el.dataset.tag === 'muri' ? 1 : 0.1));
+      const sync = () => st.set(progress());
+      addEventListener('scroll', sync, { passive: true });
+      new ResizeObserver(() => { st.resize(); measure(); sync(); }).observe(canvas.parentElement!);
+      if (matchMedia('(hover: hover)').matches) addEventListener('pointermove', (e) => st.pointer(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1), { passive: true });
+      new IntersectionObserver((en) => st.run(en[0].isIntersecting && !document.hidden)).observe(root);
+      document.addEventListener('visibilitychange', () => st.run(!document.hidden && root.getBoundingClientRect().bottom > 0));
+      st.jump(at); root.classList.add('is-live', 'is-3d');
+      if (at > 0.05) st.skipIntro(); else st.play(); // coming back mid-page: no intro
+      (window as any).__stage = st;
+    }).catch((e) => console.info('3D not available, poster kept:', e.message));
+  }
+</script>

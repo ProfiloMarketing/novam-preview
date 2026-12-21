@@ -1,0 +1,49 @@
+---
+// Jobs as a typographic index: the photo follows the row under the pointer (or in focus). Phones get a small photo per row.
+import { lavori, jobPic } from '../data/lavori';
+import { hv } from '../lib/txt';
+import { u } from '../lib/url';
+import Pic from './Pic.astro';
+---
+<div class="wi" data-wi>
+  <ul class="wi__list">
+    {lavori.map((l, i) => (
+      <li><a href={u(`/cantieri/${l.slug}/`)} data-wi-row={i} class={i === 0 ? 'is-on' : undefined}>
+        <span class="wi__th"><Pic src={jobPic(l, l.cover)} alt="" sizes="96px" /></span>
+        <strong>{l.name}</strong>
+        <span class="wi__t">{l.title}</span>
+        <span class="wi__z" set:html={hv(l.zone)} />
+      </a></li>
+    ))}
+  </ul>
+  <div class="wi__pics" aria-hidden="true">
+    {lavori.map((l, i) => <div class:list={['wi__pic', i === 0 && 'is-on']} data-wi-pic={i}><Pic src={jobPic(l, l.cover)} alt="" sizes="(max-width: 900px) 1px, 36vw" /></div>)}
+  </div>
+</div>
+
+<style is:global>
+  .wi { display: grid; grid-template-columns: 1.35fr .85fr; gap: clamp(2rem, 5vw, 5rem); align-items: start; }
+  .wi__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-l); }
+  .wi__list a { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: .1rem 1.5rem; padding: 1.15rem 0; border-bottom: 1px solid var(--line-l); text-decoration: none; color: #8f8a81; transition: color .3s, padding .5s var(--ease); }
+  .wi__list strong { grid-row: span 2; align-self: center; font-size: clamp(1.7rem, 1rem + 2vw, 3.1rem); font-weight: 700; font-variation-settings: 'wdth' 74; line-height: 1; letter-spacing: -.01em; }
+  .wi__t { font-weight: 600; } .wi__z { font-size: .92rem; } .wi__th { display: none; }
+  .wi__list a.is-on, .wi__list a:hover, .wi__list a:focus-visible { color: var(--plaster); padding-left: 1rem; }
+  .wi__pics { position: sticky; top: 110px; aspect-ratio: 4 / 5; border-radius: var(--r); overflow: clip; background: #1c1b19; }
+  .wi__pic { position: absolute; inset: 0; clip-path: inset(100% 0 0 0); transition: clip-path .8s var(--ease); z-index: 1; } .wi__pic.is-on { clip-path: inset(0); z-index: 3; } .wi__pic.was-on { clip-path: inset(0); z-index: 2; transition: none; }
+  .wi__pic img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); transition: transform 1.4s var(--ease); } .wi__pic.is-on img { transform: none; }
+  @media (max-width: 900px) {
+    .wi { grid-template-columns: 1fr; } .wi__pics { display: none; }
+    .wi__list a, .wi__list a.is-on { grid-template-columns: 84px 1fr; color: var(--plaster); padding: .8rem 0; } .wi__th { display: block; grid-row: span 3; } .wi__th img { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; }
+    .wi__list strong { grid-row: auto; font-size: 1.45rem; } .wi__t { font-weight: 500; font-size: .95rem; } .wi__z { color: #8f8a81; }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-wi]');
+  if (root) {
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-wi-row]')], pics = [...root.querySelectorAll<HTMLElement>('[data-wi-pic]')];
+    let cur = 0;
+    const show = (i: number) => { if (i === cur) return; pics.forEach((p, k) => { p.classList.toggle('was-on', k === cur); p.classList.toggle('is-on', k === i); }); rows.forEach((r, k) => r.classList.toggle('is-on', k === i)); cur = i; };
+    rows.forEach((r, i) => { r.addEventListener('pointerenter', () => show(i)); r.addEventListener('focus', () => show(i)); });
+  }
+</script>
