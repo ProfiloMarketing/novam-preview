@@ -1,5 +1,5 @@
 // The model flat: one set of measures (metres, origin at the outer north-west corner) for the drawing sheet, the 3D model
-// and the figures printed on the page. Sources of the criteria are listed in docs/criteri-impianti.md.
+// and the areas on the sheet. Sources of the criteria are listed in docs/criteri-impianti.md.
 export const OUT = { w: 10, d: 8.05 }; // 80,5 m² gross
 export const H = { room: 2.7, low: 2.4, cut: 1.5, slab: 0.24 };
 // Floor build-up above the slab, bottom to top (m).
@@ -58,9 +58,6 @@ export const SOCKETS = {
 export const LIGHTS = [[2.2, 2.1], [6.6, 2.3], [9, 3.05], [2.2, 5.9], [7.8, 5.9], [5, 4.3, 1], [5, 6.25, 1]]; // ceiling; 1 = in the lowered one
 export const WALL_LIGHT = [4.15, 6.25, 1.9];
 export const SWITCHES = [[9.7, 2.42], [5.75, 3.9], [4.05, 5.05], [5.95, 5.05], [5.76, 5.1]];
-export const N_SOCKETS = Object.values(SOCKETS).reduce((s, r) => s + r.p.length, 0);
-export const N_MIN = Object.values(SOCKETS).reduce((s, r) => s + r.min, 0);
-export const N_LIGHTS = LIGHTS.length + 1;
 
 /* ---------- water points ---------- */
 export const WATER = { basin: [4.15, 6.25, 0.55], bidet: [5.69, 6.05, 0.2], wc: [5.69, 6.62, 1], shower: [4.15, 7.375, 1.1], washer: [5.69, 5.3, 0.7], sink: [7.1, 0.3, 0.55] };

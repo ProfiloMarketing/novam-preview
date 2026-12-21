@@ -95,6 +95,8 @@ export function buildArch(L) {
   });
   // the same walls at full height, as a wire drawing: context for the systems
   L.lines('fili', edges(full), 0xf3efe8, 0.24);
+  // and as glass, so the electrical system and the ducts are seen inside the house
+  L.layer('gusci', 0); add('gusci', merge(full), mat('gusci', 'v', { color: 0xf3efe8, transparent: true, opacity: 0.075, depthWrite: false, side: 2, roughness: 0.9 }), { cast: false, receive: false });
   L.lines('fili', edges([box(4.15, 4, 1.7, 3.75, 0.001, FF + H.low)]), 0xf3efe8, 0.18);
 
   /* ---------- kitchen and bathroom fixtures ---------- */

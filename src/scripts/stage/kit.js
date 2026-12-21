@@ -27,15 +27,16 @@ export const box = (x, z, w, d, h, y = 0, r = 0) => {
 export const uvPlan = (g, s) => { const p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / s, p.getZ(i) / s); return g; };
 export const edges = (gs) => { const pos = gs.flatMap((g) => [...new EdgesGeometry(g).attributes.position.array]); const b = new BufferGeometry(); b.setAttribute('position', new Float32BufferAttribute(pos, 3)); return b; };
 
+const LIT = new Set(['idrico', 'elettrico', 'clima']); // drawn after the glass house, at full colour
 export class Layers {
-  constructor(root) { this.root = root; this.map = {}; }
+  constructor(root) { this.root = root; this.map = {}; this.growing = []; }
   layer(name, y = 0) { const g = new Group(); g.position.y = y; this.root.add(g); return (this.map[name] = { name, group: g, y, o: 1, mats: new Map(), meshes: [] }); }
   mat(l, key, p, Cls = MeshStandardMaterial) { const L = this.map[l]; if (!L.mats.has(key)) { const m = new Cls(p); m.userData.o = m.opacity; m.userData.dw = m.depthWrite; L.mats.set(key, m); } return L.mats.get(key); }
-  add(l, geo, mat, { cast = true, receive = true, parent } = {}) { const m = new Mesh(geo, mat); m.castShadow = cast; m.receiveShadow = receive; m.userData.cast = cast; (parent || this.map[l].group).add(m); this.map[l].meshes.push(m); return m; }
+  add(l, geo, mat, { cast = true, receive = true, parent } = {}) { const m = new Mesh(geo, mat); if (LIT.has(l)) { m.renderOrder = 5; mat.transparent = true; mat.userData.top = true; } m.castShadow = cast; m.receiveShadow = receive; m.userData.cast = cast; (parent || this.map[l].group).add(m); this.map[l].meshes.push(m); return m; }
   lines(l, geo, color, opacity = 1) { const m = this.mat(l, `line${color}${opacity}`, { color, transparent: true, opacity }, LineBasicMaterial); const s = new LineSegments(geo, m); this.map[l].group.add(s); return s; }
   alpha(l, o) {
     const L = this.map[l]; if (Math.abs(L.o - o) < 0.002) return false; L.o = o; L.group.visible = o > 0.01;
-    L.mats.forEach((m) => { m.opacity = m.userData.o * o; const tr = m.opacity < 0.995; if (tr !== m.transparent) { m.transparent = tr; m.needsUpdate = true; } m.depthWrite = m.userData.dw && o > 0.7; });
+    L.mats.forEach((m) => { m.opacity = m.userData.o * o; const tr = !!m.userData.top || m.opacity < 0.995; if (tr !== m.transparent) { m.transparent = tr; m.needsUpdate = true; } m.depthWrite = m.userData.dw && o > 0.7; });
     L.meshes.forEach((m) => { m.castShadow = m.userData.cast && o > 0.7; }); return true;
   }
 }

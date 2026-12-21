@@ -1,5 +1,7 @@
 # Criteri tecnici del modello 3D (home, "Esploso tecnico")
 
+La pagina non scrive misure né norme (scelta del 21/12/2026): il disegno è preciso, il testo dice cosa facciamo.
+
 Appartamento tipo disegnato per il sito: 80,5 m² lordi, 68,2 netti. Non è un progetto di Novam. Le misure stanno tutte in
 `src/scripts/stage/plan.js`; la build si ferma se una modifica viola uno dei criteri segnati con (controllo).
 `scripts/check-stage.mjs` parte prima di ogni build e la ferma se due tubi si toccano, se uno scarico pende meno dello 0,8%

@@ -1,9 +1,9 @@
 // Plumbing, electrical and air conditioning of the model flat, laid out with the criteria in docs/criteri-impianti.md:
 // one supply line per bathroom fixture from an inspectable manifold, wastes falling to the nearest stack, sockets per
 // CEI 64-8 level 1 and none inside the shower zones, short ducts inside the lowered ceiling. No run may touch another.
-import { CylinderGeometry, MeshStandardMaterial, TorusGeometry } from 'three';
+import { BufferAttribute, CylinderGeometry, TorusGeometry } from 'three';
 import { box, CX, CZ, flowTex, merge, RUNS, tube } from './kit.js';
-import { BOARD, CIRCUITS, COUNTER, FF, H, KSTACK, LIGHTS, SHOWER, SOCKETS, STACK, SWITCHES, WALL_LIGHT, WATER } from './plan.js';
+import { BOARD, CIRCUITS, COUNTER, FF, H, KSTACK, LIGHTS, SOCKETS, STACK, SWITCHES, WALL_LIGHT, WATER } from './plan.js';
 
 const cyl = (x, z, r, h, y, seg = 20) => { const g = new CylinderGeometry(r, r, h, seg); g.translate(x - CX, y + h / 2, z - CZ); return g; };
 const wheel = (x, z, y, r, axis) => { const g = new TorusGeometry(r, r * 0.28, 8, 20); if (axis === 'x') g.rotateY(Math.PI / 2); g.translate(x - CX, y, z - CZ); return g; };
@@ -11,7 +11,18 @@ const wheel = (x, z, y, r, axis) => { const g = new TorusGeometry(r, r * 0.28, 8
 export function buildSystems(L, flows) {
   const mat = L.mat.bind(L), add = L.add.bind(L);
   const log = (net, name, pts, r, bend = 0.08) => { RUNS.push({ net, name, pts, r, bend }); return pts; };
-  const pipes = (l, key, list, r, color, speed, o = {}) => { const t = flowTex(o.base); const m = mat(l, key, { color, roughness: 0.38, metalness: o.metal || 0.05, emissive: color, emissiveMap: t, emissiveIntensity: o.glow ?? 0.8 }); add(l, merge(list.map((p, i) => tube(log(o.net || key, `${key}${i}`, p, r, o.bend), r, o))), m); flows.push([t, speed]); };
+  const pipes = (l, key, list, r, color, speed, o = {}) => { const t = flowTex(o.base); const m = mat(l, key, { color, roughness: 0.38, metalness: o.metal || 0.05, emissive: color, emissiveMap: t, emissiveIntensity: o.glow ?? 0.8 }); 
+    // every vertex knows how far along the drawing it is: trunks first, then branches and drops
+    const uGrow = { value: 1 }; m.onBeforeCompile = (s) => {
+      s.uniforms.uGrow = uGrow; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float along; varying float vAlong;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAlong = along;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uGrow; varying float vAlong;').replace('#include <color_fragment>', '#include <color_fragment>\nif (vAlong > uGrow) discard;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * 3. * step(uGrow, .999) * smoothstep(uGrow - .06, uGrow, vAlong);');
+    };
+    const mesh = add(l, merge(list.map((p, i) => {
+      const g = tube(log(o.net || key, `${key}${i}`, p, r, o.bend), o.draw || r, o), uv = g.attributes.uv, a = new Float32Array(uv.count); let top = 0; for (let k = 0; k < uv.count; k++) top = Math.max(top, uv.getX(k));
+      const drop = p.length === 2 && p[0][0] === p[1][0] && p[0][1] === p[1][1], [from, to] = o.phase || (drop ? [0.6, 1] : [0, 0.75]); for (let k = 0; k < uv.count; k++) a[k] = from + (uv.getX(k) / top) * (to - from);
+      g.setAttribute('along', new BufferAttribute(a, 1)); return g;
+    })), m); L.growing.push({ layer: l, uGrow, mesh }); flows.push([t, speed]);
+  };
   const pipe = (net, name, pts, r, bend = 0.07) => tube(log(net, name, pts, r, bend), r, { bend });
   const riser = (net, name, x, z, r, h, y) => { log(net, name, [[x, z, y], [x, z, y + h]], r); return cyl(x, z, r, h, y); };
   const gate = (l, k = {}) => mat(l, 'valve', { color: 0xc99a3c, roughness: 0.35, metalness: 0.8, ...k });
@@ -29,20 +40,20 @@ export function buildSystems(L, flows) {
     [[A, 5.6, my], [A, 5.6, ha(0.86)], [A, 6.34, ha(0.86)], [A, 6.34, ha(w.wc[2])], [A, 6.46, ha(w.wc[2])]],
     [[6.24, 0.62, c2], [7.02, 0.62, c], [7.02, 0.26, c], [7.02, 0.26, ha(w.sink[2])], [7.02, 0.35, ha(w.sink[2])]],
   ];
-  pipes('idrico', 'cold', cold, 0.017, 0x4fb8ff, 0.34, { bend: 0.05, seg: 16 });
+  pipes('idrico', 'cold', cold, 0.017, 0x4fb8ff, 0.34, { bend: 0.05, seg: 16, phase: [0.35, 1] });
   const hot = [
     [[B, 5.46, hy], [B, 5.46, ha(0.6)], [B, 5.36, ha(0.4)], [B, 5.36, c], [4.2, 5.36, c], [4.2, 6.2, c], [4.11, 6.2, c], [4.11, 6.2, ha(w.basin[2])], [4.2, 6.2, ha(w.basin[2])]],
     [[B, 5.5, hy], [B, 5.5, ha(0.6)], [B, 5.46, ha(0.4)], [B, 5.46, c], [4.3, 5.46, c], [4.3, 7.3, c], [4.11, 7.3, c], [4.11, 7.3, ha(w.shower[2])], [4.2, 7.3, ha(w.shower[2])]],
     [[B, 5.54, hy], [B, 5.54, ha(0.28)], [B, 6.1, ha(0.28)], [B, 6.1, ha(w.bidet[2])], [wall, 6.1, ha(w.bidet[2])]],
     [[6.08, 0.5, 0.058], [7.17, 0.5, 0.058], [7.17, 0.26, 0.058], [7.17, 0.26, ha(w.sink[2])], [7.17, 0.35, ha(w.sink[2])]], // rides over the boiler feed
   ];
-  pipes('idrico', 'hot', hot, 0.017, 0xff5a4a, 0.42, { bend: 0.05, seg: 16 });
+  pipes('idrico', 'hot', hot, 0.017, 0xff5a4a, 0.42, { bend: 0.05, seg: 16, phase: [0.35, 1] });
   // Ø26 cold main from the riser to the manifold, Ø20 on to the boiler and back
   pipes('idrico', 'main', [
     [[5.53, 7.68, -0.7], [5.53, 7.68, ha(1.15)], [5.53, 7.5, ha(1.15)], [5.77, 7.5, ha(1.15)], [5.77, 5.92, ha(1.15)], [A, 5.74, my], [A, 5.42, my]],
-  ], 0.022, 0x2f8fe0, 0.4, { bend: 0.06, seg: 16, net: 'cold' });
-  pipes('idrico', 'feed', [[[A, 5.42, my], [A, 5.16, my], [5.66, 5.16, my], [5.66, 5.16, c2], [5.4, 4.9, c2], [5.4, 0.62, c2], [6.24, 0.62, c2], [6.24, 0.26, c2], [6.24, 0.26, ha(1.4)]]], 0.019, 0x2f8fe0, 0.4, { bend: 0.05, seg: 16, net: 'cold' });
-  pipes('idrico', 'hmain', [[[6.08, 0.26, ha(1.4)], [6.08, 0.26, c2], [6.08, 0.5, c2], [5.32, 0.5, c2], [5.32, 4.9, c2], [5.56, 5.16, c2], [5.56, 5.16, hy], [B, 5.16, hy], [B, 5.42, hy]]], 0.019, 0xe2342a, 0.46, { bend: 0.05, seg: 16, net: 'hot' });
+  ], 0.022, 0x2f8fe0, 0.4, { bend: 0.06, seg: 16, net: 'cold', phase: [0, 0.4] });
+  pipes('idrico', 'feed', [[[A, 5.42, my], [A, 5.16, my], [5.66, 5.16, my], [5.66, 5.16, c2], [5.4, 4.9, c2], [5.4, 0.62, c2], [6.24, 0.62, c2], [6.24, 0.26, c2], [6.24, 0.26, ha(1.4)]]], 0.019, 0x2f8fe0, 0.4, { bend: 0.05, seg: 16, net: 'cold', phase: [0.3, 1] });
+  pipes('idrico', 'hmain', [[[6.08, 0.26, ha(1.4)], [6.08, 0.26, c2], [6.08, 0.5, c2], [5.32, 0.5, c2], [5.32, 4.9, c2], [5.56, 5.16, c2], [5.56, 5.16, hy], [B, 5.16, hy], [B, 5.42, hy]]], 0.019, 0xe2342a, 0.46, { bend: 0.05, seg: 16, net: 'hot', phase: [0, 0.5] });
   // manifold 5 + 3: two bars, one valve per line, inspectable box 27 x 19 x 8 cm (Caleffi 01371)
   const barZ = (x, y) => { const g = new CylinderGeometry(0.02, 0.02, 0.21, 18); g.rotateX(Math.PI / 2); g.translate(x - CX, y, 5.52 - CZ); return g; };
   const brass = gate('idrico'); add('idrico', merge([barZ(A, my), barZ(B, hy)]), brass);
@@ -81,7 +92,7 @@ export function buildSystems(L, flows) {
   SWITCHES.forEach((p) => { const [x, z] = wallIn(p); runs.luci.push([[x, z, up], [x, z, ha(1)]]); });
   // each switch drop joins the nearest ceiling run
   runs.luci.push([[9.73, 2.42, up], [9, 2.42, up]], [[5.75, 3.9, up], [5, 3.9, up]], [[4.05, 5.05, up], [2.2, 5.05, up]], [[5.95, 5.05, up], [7.8, 5.05, up]], [[5.76, 5.1, up], [5, 5.1, up]]);
-  CIRCUITS.forEach((q) => pipes('elettrico', q.id, runs[q.id], 0.0125, q.color, 0.55, { bend: 0.07, seg: 10, sides: 8, glow: 0.95, base: '#6a6a6a' }));
+  CIRCUITS.forEach((q) => pipes('elettrico', q.id, runs[q.id], 0.0125, q.color, 0.55, { bend: 0.07, seg: 10, sides: 8, glow: 1.5, base: '#7a7a7a', draw: 0.021 }));
   const plates = [], boxes = [], face = mat('elettrico', 'plate', { color: 0xf7f3ea, roughness: 0.4 });
   const plate = ([x, z, y]) => { const X = [0.3, 4.05, 4.15, 5.85, 5.95, 9.7].some((v) => Math.abs(v - x) < 0.01) && !([0.3, 3.9, 4, 7.75, 5.1, 5.2].some((v) => Math.abs(v - z) < 0.01)); const g = X ? box(x - 0.007, z - 0.06, 0.014, 0.12, 0.08, ha(y) - 0.04, 0.005) : box(x - 0.06, z - 0.007, 0.12, 0.014, 0.08, ha(y) - 0.04, 0.005); plates.push(g); };
   Object.values(SOCKETS).forEach((r) => r.p.forEach(plate)); SWITCHES.forEach((p) => plate([p[0], p[1], 1])); add('elettrico', merge(plates), face);
@@ -90,9 +101,6 @@ export function buildSystems(L, flows) {
   // consumer unit: box, two rows of modules, main switch and two residual current devices picked out
   add('elettrico', box(9.69, 1.93, 0.07, 0.46, 0.42, ha(1.38), 0.01), mat('elettrico', 'board', { color: 0xe9e6df, roughness: 0.5 })); const mods = [], hi = []; for (let r = 0; r < 2; r++) for (let i = 0; i < 10; i++) (r === 1 && [0, 1, 4, 5, 7, 8].includes(i) ? hi : mods).push(box(9.672, 1.965 + i * 0.039, 0.02, 0.034, 0.09, ha(1.45 + r * 0.17), 0.003));
   add('elettrico', merge(mods), mat('elettrico', 'mod', { color: 0xb9b6ae, roughness: 0.5 })); add('elettrico', merge(hi), mat('elettrico', 'rcd', { color: 0xe2343b, roughness: 0.5 }));
-  // bathroom zones around the shower: zone 1 above the tray, zone 2 for another 60 cm, both up to 2.25 m
-  L.layer('zone', 0); const Z = SHOWER, zh = 2.25; const zm = (k, color, opacity) => mat('zone', k, { color, transparent: true, opacity, depthWrite: false, side: 2, roughness: 1 }, MeshStandardMaterial);
-  add('zone', box(Z.x0, Z.z0, Z.x1 - Z.x0, Z.z1 - Z.z0, zh, FF), zm('1', 0xff4a4a, 0.26), { cast: false, receive: false }); add('zone', merge([box(Z.x0, Z.z0 - 0.6, 1.7, 0.6, zh, FF), box(Z.x1, Z.z0, 0.5, 0.75, zh, FF)]), zm('2', 0x5fb4ff, 0.17), { cast: false, receive: false });
 
   /* ================= ducted air conditioning in the 2.40 m ceiling of hall and bathroom ================= */
   L.layer('clima', 0); const cy = FF + H.low, m = cy + 0.15; const zinc = mat('clima', 'z', { color: 0xc9ced4, roughness: 0.34, metalness: 0.7 }), foil = mat('clima', 'foil', { color: 0xdfe3e8, roughness: 0.42, metalness: 0.55 }), unit = mat('clima', 'unit', { color: 0xeeebe4, roughness: 0.5 }), grille = mat('clima', 'gr', { color: 0xbfeaff, emissive: 0x7fd4ff, emissiveIntensity: 0.75, roughness: 0.4 }), ret = mat('clima', 'ret', { color: 0xffd9a8, emissive: 0xffb45e, emissiveIntensity: 0.5, roughness: 0.4 });
@@ -105,7 +113,7 @@ export function buildSystems(L, flows) {
   add('clima', merge(Array.from({ length: 11 }, (_, i) => box(4.5, 4.59 + i * 0.035, 1, 0.018, 0.012, cy - 0.02))), ret, { cast: false });
   add('clima', box(4.15, 4, 1.7, 3.75, 0.0125, cy - 0.0125), mat('clima', 'gyp', { color: 0xf3efe8, transparent: true, opacity: 0.16, depthWrite: false, roughness: 1 }), { cast: false, receive: false });
   // insulated copper pair to the outdoor unit, condensate to the stack through a trap
-  pipes('clima', 'cu', [[[5.6, 4.86, cy + 0.2], [5.7, 4.92, cy + 0.2], [5.7, 5.3, cy + 0.2], [5.46, 5.55, cy + 0.2], [5.46, 8.12, cy + 0.2], [5.46, 8.12, ha(0.62)], [5.98, 8.2, ha(0.5)]], [[5.6, 4.8, cy + 0.14], [5.66, 4.86, cy + 0.14], [5.66, 5.28, cy + 0.14], [5.42, 5.53, cy + 0.14], [5.42, 8.12, cy + 0.14], [5.42, 8.12, ha(0.54)], [5.98, 8.2, ha(0.42)]]], 0.018, 0xe08a4a, 0.3, { bend: 0.08 });
-  pipes('clima', 'cond', [[[5.3, 5.05, cy + 0.07], [5.3, 5.5, cy + 0.066], [5.58, 5.8, cy + 0.062], [5.58, 7.5, cy + 0.045], [5.58, 7.5, cy - 0.12], [5.66, 7.5, cy - 0.12], [5.66, 7.5, cy - 0.03], [STACK[0], STACK[1], cy - 0.06]]], 0.014, 0x7fd4ff, 0.25, { bend: 0.035, seg: 30 });
+  pipes('clima', 'cu', [[[5.6, 4.86, cy + 0.2], [5.7, 4.92, cy + 0.2], [5.7, 5.3, cy + 0.2], [5.46, 5.55, cy + 0.2], [5.46, 8.12, cy + 0.2], [5.46, 8.12, ha(0.62)], [5.98, 8.2, ha(0.5)]], [[5.6, 4.8, cy + 0.14], [5.66, 4.86, cy + 0.14], [5.66, 5.28, cy + 0.14], [5.42, 5.53, cy + 0.14], [5.42, 8.12, cy + 0.14], [5.42, 8.12, ha(0.54)], [5.98, 8.2, ha(0.42)]]], 0.018, 0xe08a4a, 0.3, { bend: 0.08, phase: [0, 1] });
+  pipes('clima', 'cond', [[[5.3, 5.05, cy + 0.07], [5.3, 5.5, cy + 0.066], [5.58, 5.8, cy + 0.062], [5.58, 7.5, cy + 0.045], [5.58, 7.5, cy - 0.12], [5.66, 7.5, cy - 0.12], [5.66, 7.5, cy - 0.03], [STACK[0], STACK[1], cy - 0.06]]], 0.014, 0x7fd4ff, 0.25, { bend: 0.035, seg: 30, phase: [0, 1] });
   add('clima', box(5.95, 8.12, 0.8, 0.3, 0.55, ha(0.25), 0.03), unit); const fan = []; for (let r = 1; r < 5; r++) { const g = new TorusGeometry(0.048 * r, 0.006, 6, 34); g.translate(6.28 - CX, ha(0.525), 8.425 - CZ); fan.push(g); } add('clima', merge(fan), mat('clima', 'fan', { color: 0x3a3a3e, roughness: 0.5 })); add('clima', merge([box(6.0, 8.05, 0.04, 0.38, 0.03, ha(0.21)), box(6.66, 8.05, 0.04, 0.38, 0.03, ha(0.21))]), mat('clima', 'br', { color: 0x55585c, roughness: 0.5, metalness: 0.6 }));
 }
